@@ -111,19 +111,27 @@ while (have_posts()) :
                 </ul>
             </header>
 
-            <section class="asfm-shots">
+                            <section class="asfm-shots" data-asfm-slider>
                     <h2 class="asfm-detail__section-title">文件截图</h2>
-                    <div class="asfm-shots__grid">
-                        <?php foreach ($shots as $shot) : ?>
-                            <?php
-                            $link_classes = (array) apply_filters('asfm_screenshot_link_classes', ['asfm-shot']);
-                            ?>
-                            <a class="<?php echo esc_attr(implode(' ', array_map('sanitize_html_class', $link_classes))); ?>"
-                               href="<?php echo esc_url($shot); ?>"
-                               data-asfm-lightbox data-full="<?php echo esc_url($shot); ?>">
-                                <img src="<?php echo esc_url($shot); ?>" alt="<?php echo esc_attr(get_the_title($post_id)); ?>" loading="lazy">
-                            </a>
-                        <?php endforeach; ?>
+
+                    <div class="asfm-shots__viewport">
+                        <div class="asfm-shots__track">
+                            <?php foreach ($shots as $shot) : ?>
+                                <?php
+                                $link_classes = (array) apply_filters('asfm_screenshot_link_classes', ['asfm-shot']);
+                                ?>
+                                <a class="<?php echo esc_attr(implode(' ', array_map('sanitize_html_class', $link_classes))); ?>"
+                                   href="<?php echo esc_url($shot); ?>"
+                                   data-asfm-lightbox data-full="<?php echo esc_url($shot); ?>">
+                                    <img src="<?php echo esc_url($shot); ?>" alt="<?php echo esc_attr(get_the_title($post_id)); ?>" loading="lazy">
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="asfm-shots__nav">
+                        <button type="button" class="asfm-shots__prev" aria-label="上一张截图">‹</button>
+                        <button type="button" class="asfm-shots__next" aria-label="下一张截图">›</button>
                     </div>
                 </section>
 

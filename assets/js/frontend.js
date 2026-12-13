@@ -39,6 +39,42 @@
         }
     });
 
+    // 截图横向滑动
+    document.querySelectorAll('[data-asfm-slider]').forEach(function (slider) {
+        var track = slider.querySelector('.asfm-shots__track');
+        var prev = slider.querySelector('.asfm-shots__prev');
+        var next = slider.querySelector('.asfm-shots__next');
+
+        if (!track || !prev || !next) {
+            return;
+        }
+
+        function step() {
+            var first = track.querySelector('.asfm-shot');
+
+            return first ? first.getBoundingClientRect().width + 10 : track.clientWidth * 0.8;
+        }
+
+        function update() {
+            var max = track.scrollWidth - track.clientWidth - 4;
+
+            slider.classList.toggle('is-static', track.scrollWidth <= track.clientWidth + 4);
+            prev.disabled = track.scrollLeft <= 4;
+            next.disabled = track.scrollLeft >= max;
+        }
+
+        prev.addEventListener('click', function () {
+            track.scrollBy({left: -step(), behavior: 'smooth'});
+        });
+
+        next.addEventListener('click', function () {
+            track.scrollBy({left: step(), behavior: 'smooth'});
+        });
+
+        track.addEventListener('scroll', update);
+        window.addEventListener('resize', update);
+        update();
+    });
     var links = Array.prototype.slice.call(document.querySelectorAll('[data-asfm-lightbox]'));
 
     if (!links.length) {
