@@ -658,7 +658,7 @@ html.asfm-lightbox-open {
     background-position: center;
     filter: blur(10px);
     transform: scale(1.12);
-    opacity: 0.2;
+    opacity: 0.4;
     pointer-events: none;
 }
 

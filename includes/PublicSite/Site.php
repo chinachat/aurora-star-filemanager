@@ -11,6 +11,7 @@ namespace AuroraStar\FileManager\PublicSite;
 
 use AuroraStar\FileManager\Cpt\DownloadPostType;
 use AuroraStar\FileManager\Platforms;
+use AuroraStar\FileManager\Settings;
 use AuroraStar\FileManager\Services\Downloader;
 use AuroraStar\FileManager\Services\Storage;
 
@@ -362,11 +363,14 @@ final class Site
         $tags = get_the_terms($post_id, DownloadPostType::TAX_TAG);
         $shots = self::screenshots($post_id);
         $bg    = (string) ($shots[0] ?? '');
+
+        $bg_opacity = max(0, min(100, (int) Settings::get('card_bg_opacity', 40))) / 100;
+        $bg_style   = 'background-image:url("' . esc_url($bg) . '");opacity:' . $bg_opacity;
         ?>
         <article class="asfm-card-front<?php echo $bg !== '' ? ' has-shot-bg' : ''; ?>">
             <?php if ($bg !== '') : ?>
                 <span class="asfm-card-front__bg"
-                      style="<?php echo esc_attr('background-image:url("' . esc_url($bg) . '")'); ?>"
+                      style="<?php echo esc_attr($bg_style); ?>"
                       aria-hidden="true"></span>
             <?php endif; ?>
             <div class="asfm-card-front__top">
