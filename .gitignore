@@ -1,0 +1,13 @@
+﻿# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 打包产物
+*.zip
+*.tar.gz
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

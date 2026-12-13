@@ -1,0 +1,385 @@
+<?php
+/**
+ * 前台下载站：模板、列表、单页、短代码、结构化数据。
+ *
+ * @package AuroraStar\FileManager
+ */
+
+declare(strict_types=1);
+
+namespace AuroraStar\FileManager\PublicSite;
+
+use AuroraStar\FileManager\Cpt\DownloadPostType;
+use AuroraStar\FileManager\Services\Downloader;
+use AuroraStar\FileManager\Services\Storage;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class Site
+{
+    public static function boot(): void
+    {
+        add_filter('template_include', [self::class, 'template']);
+        add_action('wp_enqueue_scripts', [self::class, 'assets']);
+        add_shortcode('asfm_downloads', [self::class, 'shortcode']);
+        add_action('wp_head', [self::class, 'jsonld']);
+    }
+
+    /**
+     * 主题可覆盖：主题目录下放同名模板即可。
+     */
+    public static function template(string $template): string
+    {
+        $candidates = [];
+
+        if (is_singular(DownloadPostType::POST_TYPE)) {
+            $candidates = ['single-asfm_download.php'];
+        } elseif (is_post_type_archive(DownloadPostType::POST_TYPE)) {
+            $candidates = ['archive-asfm_download.php'];
+        } elseif (is_tax(DownloadPostType::TAX_TAG) || is_tax(DownloadPostType::TAX_CAT)) {
+            $candidates = ['taxonomy-asfm_download_tag.php', 'archive-asfm_download.php'];
+        }
+
+        foreach ($candidates as $name) {
+            $found = locate_template($name);
+
+            if ($found !== '') {
+                return $found;
+            }
+
+            $plugin = ASFM_DIR . 'templates/' . $name;
+
+            if (is_readable($plugin)) {
+                return $plugin;
+            }
+        }
+
+        return $template;
+    }
+
+    public static function assets(): void
+    {
+        if (!is_singular(DownloadPostType::POST_TYPE)
+            && !is_post_type_archive(DownloadPostType::POST_TYPE)
+            && !is_tax(DownloadPostType::TAX_TAG)
+            && !is_tax(DownloadPostType::TAX_CAT)
+            && !is_page()) {
+            return;
+        }
+
+        wp_enqueue_style('asfm-frontend', ASFM_URL . 'assets/css/frontend.css', [], ASFM_VERSION);
+        if (is_singular(DownloadPostType::POST_TYPE) && apply_filters('asfm_lightbox_enabled', true)) {
+            wp_enqueue_script(
+                'asfm-frontend',
+                ASFM_URL . 'assets/js/frontend.js',
+                [],
+                ASFM_VERSION,
+                true
+            );
+        }
+    }
+
+    /**
+     * [asfm_downloads tag="" cat="" platform="" per_page="12" orderby="date"]
+     *
+     * @param array<string, string>|string $atts 短代码属性。
+     */
+    public static function shortcode($atts = []): string
+    {
+        $atts = shortcode_atts(
+            [
+                'tag'       => '',
+                'cat'       => '',
+                'platform'  => '',
+                'per_page'  => '12',
+                'orderby'   => 'date',
+                'search'    => '',
+                'groupby'   => '',
+            ],
+            $atts,
+            'asfm_downloads'
+        );
+
+        if ($atts['groupby'] === 'cat') {
+            return self::categories_output($atts);
+        }
+
+        $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+
+        $args = [
+            'post_type'      => DownloadPostType::POST_TYPE,
+            'post_status'    => 'publish',
+            'posts_per_page' => max(1, min(60, (int) $atts['per_page'])),
+            'paged'          => $paged,
+            'orderby'        => $atts['orderby'] === 'downloads' ? 'meta_value_num' : 'date',
+            'order'          => 'DESC',
+            'meta_key'       => $atts['orderby'] === 'downloads' ? '_asfm_download_count' : '',
+        ];
+
+        $tax_query = [];
+
+        if ($atts['tag'] !== '') {
+            $tax_query[] = ['taxonomy' => DownloadPostType::TAX_TAG, 'field' => 'slug', 'terms' => array_map('sanitize_title', explode(',', $atts['tag']))];
+        }
+
+        if ($atts['cat'] !== '') {
+            $tax_query[] = ['taxonomy' => DownloadPostType::TAX_CAT, 'field' => 'slug', 'terms' => array_map('sanitize_title', explode(',', $atts['cat']))];
+        }
+
+        if ($tax_query !== []) {
+            $args['tax_query'] = $tax_query;
+        }
+
+        if ($atts['platform'] !== '') {
+            $args['meta_query'] = [
+                ['key' => '_asfm_platform', 'value' => sanitize_text_field($atts['platform']), 'compare' => 'LIKE'],
+            ];
+        }
+
+        if ($atts['search'] !== '') {
+            $args['s'] = sanitize_text_field($atts['search']);
+        }
+
+        $query = new \WP_Query($args);
+
+        ob_start();
+        echo '<div class="asfm-front">';
+
+        if ($query->have_posts()) {
+            echo '<div class="asfm-grid">';
+
+            while ($query->have_posts()) {
+                $query->the_post();
+                self::card((int) get_the_ID());
+            }
+
+            echo '</div>';
+            echo '<div class="asfm-front__pager">';
+            echo wp_kses_post(
+                paginate_links(
+                    [
+                        'total'   => (int) $query->max_num_pages,
+                        'current' => $paged,
+                        'type'    => 'plain',
+                    ]
+                )
+            );
+            echo '</div>';
+        } else {
+            echo '<p class="asfm-front__empty">暂无下载内容。</p>';
+        }
+
+        wp_reset_postdata();
+        echo '</div>';
+
+        return (string) ob_get_clean();
+    }
+
+    private static function categories_output(array $atts): string
+    {
+        $terms = get_terms(
+            [
+                'taxonomy'   => DownloadPostType::TAX_CAT,
+                'hide_empty' => true,
+            ]
+        );
+
+        ob_start();
+        echo '<div class="asfm-front asfm-front--home">';
+
+        if (is_wp_error($terms) || !is_array($terms) || $terms === []) {
+            echo '<p class="asfm-front__empty">还没有分类，先在「下载条目 → 下载分类」里建一个。</p>';
+            echo '</div>';
+
+            return (string) ob_get_clean();
+        }
+
+        foreach ($terms as $term) {
+            $args = [
+                'post_type'      => DownloadPostType::POST_TYPE,
+                'post_status'    => 'publish',
+                'posts_per_page' => 12,
+                'tax_query'      => [
+                    ['taxonomy' => DownloadPostType::TAX_CAT, 'field' => 'term_id', 'terms' => [(int) $term->term_id]],
+                ],
+            ];
+
+            if ($atts['platform'] !== '') {
+                $args['meta_query'] = [
+                    ['key' => '_asfm_platform', 'value' => sanitize_text_field($atts['platform']), 'compare' => 'LIKE'],
+                ];
+            }
+
+            if ($atts['search'] !== '') {
+                $args['s'] = sanitize_text_field($atts['search']);
+            }
+
+            $query = new \WP_Query($args);
+
+            if (!$query->have_posts()) {
+                wp_reset_postdata();
+                continue;
+            }
+
+            echo '<section class="asfm-cat">';
+            echo '<h2 class="asfm-cat__title">' . esc_html((string) $term->name) . '</h2>';
+
+            if (!empty($term->description)) {
+                echo '<p class="asfm-cat__desc">' . esc_html((string) $term->description) . '</p>';
+            }
+
+            echo '<div class="asfm-grid">';
+
+            while ($query->have_posts()) {
+                $query->the_post();
+                self::card((int) get_the_ID());
+            }
+
+            echo '</div></section>';
+            wp_reset_postdata();
+        }
+
+        echo '</div>';
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function screenshots(int $post_id): array
+    {
+        $raw = get_post_meta($post_id, '_asfm_screenshots', true);
+
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $urls = [];
+
+        foreach ($raw as $value) {
+            if (is_numeric($value)) {
+                $url = wp_get_attachment_image_url((int) $value, 'large');
+            } else {
+                $url = esc_url_raw((string) $value);
+            }
+
+            if (is_string($url) && preg_match('#^https?://#i', $url) === 1) {
+                $urls[] = $url;
+            }
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    public static function card(int $post_id): void
+    {
+        $version   = (string) get_post_meta($post_id, '_asfm_version', true);
+        $platforms = self::platforms($post_id);
+        $size      = (int) get_post_meta($post_id, '_asfm_size', true);
+        $count     = (int) get_post_meta($post_id, '_asfm_download_count', true);
+        $tags      = get_the_term_list($post_id, DownloadPostType::TAX_TAG, '', ' ');
+        ?>
+        <article class="asfm-card-front">
+            <h2 class="asfm-card-front__title">
+                <a href="<?php echo esc_url((string) get_permalink($post_id)); ?>"><?php echo esc_html(get_the_title($post_id)); ?></a>
+            </h2>
+            <p class="asfm-card-front__meta">
+                <?php if ($version !== '') : ?><span>v<?php echo esc_html($version); ?></span><?php endif; ?>
+                <?php foreach ($platforms as $platform) : ?>
+                    <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
+                <?php endforeach; ?>
+                <?php if ($size > 0) : ?><span><?php echo esc_html(Storage::format_bytes($size)); ?></span><?php endif; ?>
+                <span><?php echo esc_html(number_format_i18n($count)); ?> 次下载</span>
+            </p>
+            <p class="asfm-card-front__excerpt"><?php echo esc_html(wp_trim_words(wp_strip_all_tags((string) get_the_excerpt($post_id)), 20)); ?></p>
+            <?php if (is_string($tags) && $tags !== '') : ?>
+                <div class="asfm-card-front__tags"><?php echo wp_kses_post($tags); ?></div>
+            <?php endif; ?>
+            <a class="asfm-btn asfm-btn--primary" href="<?php echo esc_url((string) get_permalink($post_id)); ?>">查看详情</a>
+        </article>
+        <?php
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function platforms(int $post_id): array
+    {
+        $platforms = get_post_meta($post_id, '_asfm_platform', true);
+
+        return is_array($platforms) ? array_map('sanitize_text_field', $platforms) : [];
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    public static function mirrors(int $post_id): array
+    {
+        $mirrors = get_post_meta($post_id, '_asfm_mirrors', true);
+
+        return is_array($mirrors) ? $mirrors : [];
+    }
+
+    /**
+     * 主下载链接（匿名令牌，2 小时）。
+     */
+    public static function download_url(int $post_id): string
+    {
+        $file_id = (int) get_post_meta($post_id, '_asfm_file_id', true);
+
+        if ($file_id <= 0) {
+            return '';
+        }
+
+        $token = Downloader::create_token($file_id, 7200);
+
+        if (is_wp_error($token)) {
+            return '';
+        }
+
+        return admin_url('admin-post.php?action=asfm_download&token=' . rawurlencode($token));
+    }
+
+    public static function mirror_url(array $mirror): string
+    {
+        if (($mirror['kind'] ?? '') === 'internal') {
+            $file_id = (int) ($mirror['file_id'] ?? 0);
+            $token   = Downloader::create_token($file_id, 7200);
+
+            return is_wp_error($token) ? '' : admin_url('admin-post.php?action=asfm_download&token=' . rawurlencode($token));
+        }
+
+        $url = (string) ($mirror['url'] ?? '');
+
+        return preg_match('#^https?://#i', $url) === 1 ? $url : '';
+    }
+
+    public static function jsonld(): void
+    {
+        if (!is_singular(DownloadPostType::POST_TYPE)) {
+            return;
+        }
+
+        $post_id = (int) get_the_ID();
+        $size    = (int) get_post_meta($post_id, '_asfm_size', true);
+        $version = (string) get_post_meta($post_id, '_asfm_version', true);
+        $url     = self::download_url($post_id);
+        $plats   = self::platforms($post_id);
+
+        $data = [
+            '@context'         => 'https://schema.org',
+            '@type'            => 'SoftwareApplication',
+            'name'             => get_the_title($post_id),
+            'softwareVersion'  => $version,
+            'operatingSystem'  => implode(', ', $plats),
+            'fileSize'         => $size > 0 ? (string) $size : '',
+            'downloadUrl'      => $url,
+            'datePublished'    => get_the_date('c', $post_id),
+        ];
+
+        echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
+    }
+}

@@ -1,0 +1,46 @@
+<?php
+/**
+ * Plugin Name:       Aurora Star 文件管理器
+ * Plugin URI:        https://example.com/aurora-star-filemanager
+ * Description:       沙箱化文件管理器 + 前台下载站：权限、类型管控、限速、分流线路与下载统计。
+ * Version:           1.0.0
+ * Requires at least: 6.5
+ * Requires PHP:      8.1
+ * Author:            Aurora Star
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       aurora-star-filemanager
+ * Domain Path:       /languages
+ *
+ * @package AuroraStar\FileManager
+ */
+
+declare(strict_types=1);
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('ASFM_VERSION', '1.0.0');
+define('ASFM_DB_VERSION', '1');
+define('ASFM_FILE', __FILE__);
+define('ASFM_DIR', plugin_dir_path(__FILE__));
+define('ASFM_URL', plugin_dir_url(__FILE__));
+define('ASFM_BASENAME', plugin_basename(__FILE__));
+
+require_once ASFM_DIR . 'includes/Autoloader.php';
+
+AuroraStar\FileManager\Autoloader::register();
+
+register_activation_hook(__FILE__, [AuroraStar\FileManager\Activation::class, 'activate']);
+register_deactivation_hook(__FILE__, [AuroraStar\FileManager\Activation::class, 'deactivate']);
+
+/**
+ * 启动插件。
+ */
+add_action(
+    'plugins_loaded',
+    static function (): void {
+        AuroraStar\FileManager\Plugin::instance()->boot();
+    }
+);

@@ -1,0 +1,91 @@
+/* 文件截图灯箱：点击缩略图弹出大图，支持左右切换与 Esc 关闭 */
+(function () {
+    'use strict';
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('[data-asfm-lightbox]'));
+
+    if (!links.length) {
+        return;
+    }
+
+    var overlay = null;
+    var image = null;
+    var counter = null;
+    var index = 0;
+
+    function build() {
+        overlay = document.createElement('div');
+        overlay.className = 'asfm-lightbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = '<button type="button" class="asfm-lightbox__close" aria-label="关闭">×</button>' +
+            '<button type="button" class="asfm-lightbox__prev" aria-label="上一张">‹</button>' +
+            '<button type="button" class="asfm-lightbox__next" aria-label="下一张">›</button>' +
+            '<figure><img alt=""><figcaption></figcaption></figure>';
+
+        document.body.appendChild(overlay);
+
+        image = overlay.querySelector('img');
+        counter = overlay.querySelector('figcaption');
+
+        overlay.querySelector('.asfm-lightbox__close').addEventListener('click', close);
+        overlay.querySelector('.asfm-lightbox__prev').addEventListener('click', function (event) {
+            event.stopPropagation();
+            show(index - 1);
+        });
+        overlay.querySelector('.asfm-lightbox__next').addEventListener('click', function (event) {
+            event.stopPropagation();
+            show(index + 1);
+        });
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) {
+                close();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!overlay.classList.contains('is-open')) {
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                close();
+            } else if (event.key === 'ArrowLeft') {
+                show(index - 1);
+            } else if (event.key === 'ArrowRight') {
+                show(index + 1);
+            }
+        });
+    }
+
+    function show(next) {
+        index = (next + links.length) % links.length;
+
+        var link = links[index];
+        var img = link.querySelector('img');
+
+        image.src = link.getAttribute('data-full') || link.getAttribute('href');
+        image.alt = img ? img.alt : '';
+        counter.textContent = (index + 1) + ' / ' + links.length;
+
+        overlay.classList.add('is-open');
+        document.documentElement.classList.add('asfm-lightbox-open');
+    }
+
+    function close() {
+        overlay.classList.remove('is-open');
+        document.documentElement.classList.remove('asfm-lightbox-open');
+    }
+
+    links.forEach(function (link, i) {
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
+
+            if (!overlay) {
+                build();
+            }
+
+            show(i);
+        });
+    });
+})();
