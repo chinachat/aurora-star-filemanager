@@ -803,3 +803,36 @@ html.asfm-lightbox-open {
 #comments {
     margin-top: 32px;
 }
+/* 卡片三段式统计块 */
+.asfm-card-front__stats {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.asfm-stat {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.asfm-stat__label {
+    font-size: 10px;
+    line-height: 1.2;
+    color: #9ca3af;
+}
+
+.asfm-stat__value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    word-break: break-word;
+}

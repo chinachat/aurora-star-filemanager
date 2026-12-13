@@ -373,11 +373,26 @@ final class Site
                 </div>
             <?php endif; ?>
 
-            <p class="asfm-card-front__meta">
-                <?php if ($version !== '') : ?><span>v<?php echo esc_html($version); ?></span><?php endif; ?>
-                <?php if ($size > 0) : ?><span><?php echo esc_html(Storage::format_bytes($size)); ?></span><?php endif; ?>
-                <span><?php echo esc_html(number_format_i18n($count)); ?> 次下载</span>
-            </p>
+            <div class="asfm-card-front__stats">
+                <?php if ($version !== '') : ?>
+                    <div class="asfm-stat">
+                        <span class="asfm-stat__label">版本</span>
+                        <strong class="asfm-stat__value">v<?php echo esc_html($version); ?></strong>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($size > 0) : ?>
+                    <div class="asfm-stat">
+                        <span class="asfm-stat__label">文件大小</span>
+                        <strong class="asfm-stat__value"><?php echo esc_html(Storage::format_bytes($size)); ?></strong>
+                    </div>
+                <?php endif; ?>
+
+                <div class="asfm-stat">
+                    <span class="asfm-stat__label">下载次数</span>
+                    <strong class="asfm-stat__value"><?php echo esc_html(number_format_i18n($count)); ?> 次</strong>
+                </div>
+            </div>
 
             <a class="asfm-btn asfm-btn--primary" href="<?php echo esc_url((string) get_permalink($post_id)); ?>">查看详情</a>
         </article>
