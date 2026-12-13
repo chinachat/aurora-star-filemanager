@@ -170,6 +170,12 @@ final class Site
                     echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
                 }
 
+
+                $all_link = get_term_link($term);
+
+                if (!is_wp_error($all_link)) {
+                    echo '<a class="asfm-subcat asfm-subcat--all" href="' . esc_url($all_link) . '">[全部 ' . esc_html((string) $term->name) . ']</a>';
+                }
                 echo '</div>';
             }
 
@@ -330,29 +336,81 @@ final class Site
         $platforms = self::platforms($post_id);
         $size      = (int) get_post_meta($post_id, '_asfm_size', true);
         $count     = (int) get_post_meta($post_id, '_asfm_download_count', true);
-        $tags      = get_the_term_list($post_id, DownloadPostType::TAX_TAG, '', ' ');
+
+        $desc = wp_strip_all_tags((string) get_the_excerpt($post_id));
+
+        if (function_exists('mb_substr')) {
+            if (mb_strlen($desc) > 25) {
+                $desc = mb_substr($desc, 0, 25) . '…';
+            }
+        } elseif (strlen($desc) > 50) {
+            $desc = substr($desc, 0, 50) . '…';
+        }
+
+        $child_cat = null;
+        $cats      = get_the_terms($post_id, DownloadPostType::TAX_CAT);
+
+        if (is_array($cats)) {
+            foreach ($cats as $cat) {
+                if ((int) $cat->parent !== 0) {
+                    $child_cat = $cat;
+                    break;
+                }
+            }
+        }
+
+        $tags = get_the_terms($post_id, DownloadPostType::TAX_TAG);
         ?>
         <article class="asfm-card-front">
+            <div class="asfm-card-front__top">
+                <span class="asfm-card-front__icon">▣</span>
+                <span class="asfm-card-front__pills">
+                    <?php foreach ($platforms as $platform) : ?>
+                        <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
+                    <?php endforeach; ?>
+                </span>
+            </div>
+
             <h2 class="asfm-card-front__title">
                 <a href="<?php echo esc_url((string) get_permalink($post_id)); ?>"><?php echo esc_html(get_the_title($post_id)); ?></a>
             </h2>
+
+            <?php if ($desc !== '') : ?>
+                <p class="asfm-card-front__desc"><?php echo esc_html($desc); ?></p>
+            <?php endif; ?>
+
+            <?php if ($child_cat !== null) : ?>
+                <?php $cat_link = get_term_link($child_cat); ?>
+                <?php if (!is_wp_error($cat_link)) : ?>
+                    <p class="asfm-card-front__subcat">
+                        <span>子分类</span>
+                        <a href="<?php echo esc_url((string) $cat_link); ?>">[<?php echo esc_html((string) $child_cat->name); ?>]</a>
+                    </p>
+                <?php endif; ?>
+            <?php endif; ?>
+
+            <?php if (is_array($tags) && $tags !== []) : ?>
+                <div class="asfm-card-front__tags">
+                    <span>标签</span>
+                    <?php foreach ($tags as $tag) : ?>
+                        <?php $tag_link = get_term_link($tag); ?>
+                        <?php if (!is_wp_error($tag_link)) : ?>
+                            <a href="<?php echo esc_url((string) $tag_link); ?>">#<?php echo esc_html((string) $tag->name); ?></a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
             <p class="asfm-card-front__meta">
                 <?php if ($version !== '') : ?><span>v<?php echo esc_html($version); ?></span><?php endif; ?>
-                <?php foreach ($platforms as $platform) : ?>
-                    <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
-                <?php endforeach; ?>
                 <?php if ($size > 0) : ?><span><?php echo esc_html(Storage::format_bytes($size)); ?></span><?php endif; ?>
                 <span><?php echo esc_html(number_format_i18n($count)); ?> 次下载</span>
             </p>
-            <p class="asfm-card-front__excerpt"><?php echo esc_html(wp_trim_words(wp_strip_all_tags((string) get_the_excerpt($post_id)), 20)); ?></p>
-            <?php if (is_string($tags) && $tags !== '') : ?>
-                <div class="asfm-card-front__tags"><?php echo wp_kses_post($tags); ?></div>
-            <?php endif; ?>
+
             <a class="asfm-btn asfm-btn--primary" href="<?php echo esc_url((string) get_permalink($post_id)); ?>">查看详情</a>
         </article>
         <?php
     }
-
     /**
      * @return string[]
      */

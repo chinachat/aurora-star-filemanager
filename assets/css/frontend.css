@@ -564,3 +564,83 @@ html.asfm-lightbox-open {
     color: #111827;
     font-weight: 600;
 }
+/* 卡片内的子分类与标签 */
+.asfm-card-front__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.asfm-card-front__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #eaf2fb;
+    color: #2271b1;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.asfm-card-front__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.asfm-card-front__desc {
+    margin: 0;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.asfm-card-front__subcat,
+.asfm-card-front__tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.asfm-card-front__subcat a {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.asfm-card-front__tags a {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.asfm-card-front__tags a:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.asfm-subcat--all {
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+    color: #166534 !important;
+}
