@@ -673,3 +673,37 @@ html.asfm-lightbox-open {
     background: #ffffff;
     pointer-events: none;
 }
+/* 分类头部：标题左、子分类右 */
+.asfm-cat__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.asfm-cat__intro {
+    min-width: 0;
+}
+
+.asfm-cat__title {
+    margin: 0 0 4px;
+}
+
+.asfm-cat__desc {
+    margin: 0;
+}
+
+.asfm-cat__head .asfm-subcats {
+    margin: 0;
+    max-width: 62%;
+    justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+    .asfm-cat__head .asfm-subcats {
+        max-width: 100%;
+        justify-content: flex-start;
+    }
+}

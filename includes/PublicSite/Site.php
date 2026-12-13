@@ -257,11 +257,15 @@ final class Site
             }
 
             echo '<section class="asfm-cat">';
+            echo '<header class="asfm-cat__head">';
+            echo '<div class="asfm-cat__intro">';
             echo '<h2 class="asfm-cat__title">' . esc_html((string) $term->name) . '</h2>';
 
             if (!empty($term->description)) {
                 echo '<p class="asfm-cat__desc">' . esc_html((string) $term->description) . '</p>';
             }
+
+            echo '</div>';
 
             $children = get_terms(
                 [
@@ -284,9 +288,16 @@ final class Site
                     echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
                 }
 
+                $all_link = get_term_link($term);
+
+                if (!is_wp_error($all_link)) {
+                    echo '<a class="asfm-subcat asfm-subcat--all" href="' . esc_url($all_link) . '">[全部 ' . esc_html((string) $term->name) . ']</a>';
+                }
+
                 echo '</div>';
             }
 
+            echo '</header>';
             echo '<div class="asfm-grid">';
 
             while ($query->have_posts()) {
@@ -302,35 +313,6 @@ final class Site
 
         return (string) ob_get_clean();
     }
-
-    /**
-     * @return string[]
-     */
-    public static function screenshots(int $post_id): array
-    {
-        $raw = get_post_meta($post_id, '_asfm_screenshots', true);
-
-        if (!is_array($raw)) {
-            return [];
-        }
-
-        $urls = [];
-
-        foreach ($raw as $value) {
-            if (is_numeric($value)) {
-                $url = wp_get_attachment_image_url((int) $value, 'large');
-            } else {
-                $url = esc_url_raw((string) $value);
-            }
-
-            if (is_string($url) && preg_match('#^https?://#i', $url) === 1) {
-                $urls[] = $url;
-            }
-        }
-
-        return array_values(array_unique($urls));
-    }
-
     public static function card(int $post_id): void
     {
         $version   = (string) get_post_meta($post_id, '_asfm_version', true);
