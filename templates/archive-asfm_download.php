@@ -31,7 +31,7 @@ get_header();
     <form class="asfm-filter" method="get" action="<?php echo esc_url((string) get_post_type_archive_link('asfm_download')); ?>">
         <select name="platform">
             <option value="">全部平台</option>
-            <?php foreach (['windows' => 'Windows', 'macos' => 'macOS', 'linux' => 'Linux', 'android' => 'Android', 'ios' => 'iOS'] as $value => $label) : ?>
+            <?php foreach (\AuroraStar\FileManager\Platforms::map() as $value => $label) : ?>
                 <option value="<?php echo esc_attr($value); ?>" <?php selected($platform, $value); ?>><?php echo esc_html($label); ?></option>
             <?php endforeach; ?>
         </select>

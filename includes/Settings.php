@@ -57,6 +57,11 @@ final class Settings
             // 前台
             'frontend_enabled'     => true,
             'per_page'             => 12,
+            'platforms'            => "windows=Windows
+macos=macOS
+linux=Linux
+android=Android
+ios=iOS",
             'front_title'          => '下载中心',
             'front_subtitle'       => '软件、驱动与素材，支持多条下载线路。',
             // 审计
@@ -136,6 +141,7 @@ final class Settings
             'frontend' => [
                 'frontend_enabled' => ['启用前台下载站', 'checkbox', '关闭后仅保留后台下载接口。'],
                 'per_page'         => ['列表每页条数', 'number', '下载站列表分页大小。'],
+                'platforms'        => ['软件平台', 'textarea', '每行一个：key=名称，例如 windows=Windows。前台筛选、元框与自动分类都按这里生成。'],
                 'front_title'      => ['下载站标题', 'text', '下载主页顶部标题。'],
                 'front_subtitle'   => ['下载站副标题', 'text', '主页标题下的一句说明。'],
             ],
@@ -319,7 +325,9 @@ final class Settings
                         break;
 
                     case 'textarea':
-                        $clean[$key] = self::sanitize_ext_list((string) $raw);
+                        $clean[$key] = $key === 'platforms'
+                            ? Platforms::sanitize((string) $raw)
+                            : self::sanitize_ext_list((string) $raw);
                         break;
 
                     default:

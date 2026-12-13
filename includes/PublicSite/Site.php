@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace AuroraStar\FileManager\PublicSite;
 
 use AuroraStar\FileManager\Cpt\DownloadPostType;
+use AuroraStar\FileManager\Platforms;
 use AuroraStar\FileManager\Services\Downloader;
 use AuroraStar\FileManager\Services\Storage;
 
@@ -183,6 +184,7 @@ final class Site
             [
                 'taxonomy'   => DownloadPostType::TAX_CAT,
                 'hide_empty' => true,
+                'parent'     => 0,
             ]
         );
 
@@ -310,7 +312,11 @@ final class Site
     {
         $platforms = get_post_meta($post_id, '_asfm_platform', true);
 
-        return is_array($platforms) ? array_map('sanitize_text_field', $platforms) : [];
+        if (!is_array($platforms)) {
+            return [];
+        }
+
+        return array_map(static fn($key): string => Platforms::label((string) $key), $platforms);
     }
 
     /**

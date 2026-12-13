@@ -13,6 +13,7 @@ namespace AuroraStar\FileManager\Cpt;
 
 use AuroraStar\FileManager\Capabilities;
 use AuroraStar\FileManager\DB\FilesRepo;
+use AuroraStar\FileManager\Platforms;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -123,12 +124,12 @@ final class MetaBox
             <tr>
                 <th>平台</th>
                 <td>
-                    <?php foreach (self::PLATFORMS as $platform_key) : ?>
+                    <?php foreach (Platforms::map() as $platform_key => $platform_name) : ?>
                         <label style="margin-right:14px">
                             <input type="checkbox" name="asfm_platform[]"
                                    value="<?php echo esc_attr($platform_key); ?>"
                                 <?php checked(in_array($platform_key, $platform, true)); ?>>
-                            <?php echo esc_html(self::platform_label($platform_key)); ?>
+                            <?php echo esc_html($platform_name); ?>
                         </label>
                     <?php endforeach; ?>
                 </td>
@@ -465,7 +466,7 @@ final class MetaBox
             'ios'     => 'iOS',
         ];
 
-        return $labels[$key] ?? $key;
+        return $labels[$key] ?? Platforms::label((string) $key);
     }
 
     public static function license_label(string $key): string

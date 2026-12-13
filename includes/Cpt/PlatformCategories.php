@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace AuroraStar\FileManager\Cpt;
 
+use AuroraStar\FileManager\Platforms;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -39,13 +41,14 @@ final class PlatformCategories
             return;
         }
 
+        $map   = Platforms::map();
         $names = [];
 
         foreach ($platforms as $platform) {
             $key = strtolower(sanitize_text_field((string) $platform));
 
-            if (isset(self::MAP[$key])) {
-                $names[] = self::MAP[$key];
+            if (isset($map[$key])) {
+                $names[] = $map[$key];
             }
         }
 

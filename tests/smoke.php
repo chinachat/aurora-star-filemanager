@@ -717,6 +717,10 @@ function wp_verify_nonce(string $nonce, string $action = '-1')
     return $nonce === 'test-nonce' ? 1 : false;
 }
 
+function sanitize_key($key): string
+{
+    return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key)) ?? '';
+}
 function sanitize_text_field(string $text): string
 {
     return trim(strip_tags($text));
@@ -814,7 +818,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.4', '版本号为 1.0.4');
+check(ASFM_VERSION === '1.0.5', '版本号为 1.0.5');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -1304,6 +1308,9 @@ $rows = AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows(
 );
 check(count($rows) === 1 && $rows[0]['label'] === '百度网盘' && $rows[0]['code'] === 'abcd', '网盘线路与提取码解析');
 check(AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows([], [], []) === [], '空分流行被忽略');
+
+check(AuroraStar\FileManager\Platforms::parse('steam=Steam Deck') === ['steam' => 'Steam Deck'], '平台设置可自定义');
+check(AuroraStar\FileManager\Platforms::parse("") === [], '空平台设置返回空');
 
 $custom_row = AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows(['自定义链接'], ['https://example.com/x'], [''], ['公司网盘']);
 check($custom_row[0]['label'] === '公司网盘', '自定义链接使用自定义名称');

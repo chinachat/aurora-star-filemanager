@@ -12,6 +12,7 @@ namespace AuroraStar\FileManager\Services;
 use AuroraStar\FileManager\Capabilities;
 use AuroraStar\FileManager\Cpt\DownloadPostType;
 use AuroraStar\FileManager\Cpt\PlatformCategories;
+use AuroraStar\FileManager\Platforms;
 use AuroraStar\FileManager\DB\FilesRepo;
 
 if (!defined('ABSPATH')) {
@@ -81,7 +82,7 @@ final class Publisher
             $ext      = strtolower((string) ($file['ext'] ?? pathinfo($name, PATHINFO_EXTENSION)));
             $title    = pathinfo($name, PATHINFO_FILENAME) ?: $name;
             $version  = self::version_from_name($name);
-            $platform = self::platform_for_ext($ext);
+            $platform = array_values(array_intersect(self::platform_for_ext($ext), Platforms::keys()));
             $content  = sprintf(
                 "<p>文件大小：%s</p>\n<p>文件类型：%s</p>\n<p>SHA256：<code>%s</code></p>\n",
                 esc_html(Storage::format_bytes((int) $file['size'])),
