@@ -53,6 +53,7 @@
 
             return '<tr class="asfm-mirror-row">' +
                 '<td><select name="asfm_mirror_label[]">' + options + '</select></td>' +
+                '<td><input type="text" class="regular-text asfm-mirror-custom" name="asfm_mirror_custom[]" placeholder="如：公司网盘" style="display:none"></td>' +
                 '<td><input type="url" class="large-text" name="asfm_mirror_url[]" placeholder="https://pan.baidu.com/s/..."></td>' +
                 '<td><input type="text" class="regular-text" name="asfm_mirror_code[]" placeholder="如 abcd"></td>' +
                 '<td><button type="button" class="button-link asfm-mirror-remove">移除</button></td>' +
@@ -62,6 +63,10 @@
         $('#asfm-mirror-add').on('click', function (event) {
             event.preventDefault();
             $('#asfm-mirror-rows').append(mirrorRow());
+        });
+
+        $(document).on('change', '.asfm-mirror-row select', function () {
+            $(this).closest('tr').find('.asfm-mirror-custom').toggle(this.value === '自定义链接');
         });
 
         $(document).on('click', '.asfm-mirror-remove', function (event) {

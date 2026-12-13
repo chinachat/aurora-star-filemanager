@@ -814,7 +814,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.2', '版本号为 1.0.2');
+check(ASFM_VERSION === '1.0.3', '版本号为 1.0.3');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -1303,6 +1303,9 @@ $rows = AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows(
 );
 check(count($rows) === 1 && $rows[0]['label'] === '百度网盘' && $rows[0]['code'] === 'abcd', '网盘线路与提取码解析');
 check(AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows([], [], []) === [], '空分流行被忽略');
+
+$custom_row = AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows(['自定义链接'], ['https://example.com/x'], [''], ['公司网盘']);
+check($custom_row[0]['label'] === '公司网盘', '自定义链接使用自定义名称');
 
 check(is_readable(dirname(__DIR__) . '/templates/single-asfm_download.php'), '单页模板存在');
 check(is_readable(dirname(__DIR__) . '/templates/archive-asfm_download.php'), '归档模板存在');

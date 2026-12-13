@@ -153,7 +153,7 @@ final class MetaBox
                     ?>
                     <table class="widefat asfm-mirror-table">
                         <thead>
-                            <tr><th style="width:150px">网盘</th><th>分享链接</th><th style="width:150px">提取码</th><th style="width:60px"></th></tr>
+                            <tr><th style="width:140px">网盘</th><th style="width:150px">自定义名称</th><th>分享链接</th><th style="width:130px">提取码</th><th style="width:60px"></th></tr>
                         </thead>
                         <tbody id="asfm-mirror-rows">
                         <?php foreach ($rows as $row) : ?>
@@ -161,6 +161,7 @@ final class MetaBox
                             $label = (string) ($row['label'] ?? '');
                             $url   = (string) ($row['url'] ?? '');
                             $code  = (string) ($row['code'] ?? '');
+                            $custom = ($label !== '' && $label !== '自定义链接' && !in_array($label, $drives, true)) ? '' : '';
                             ?>
                             <tr class="asfm-mirror-row">
                                 <td>
@@ -174,6 +175,7 @@ final class MetaBox
                                         <?php endif; ?>
                                     </select>
                                 </td>
+                                <td><input type="text" class="regular-text asfm-mirror-custom" name="asfm_mirror_custom[]" value="<?php echo esc_attr($custom); ?>" placeholder="如：公司网盘"<?php echo $label === '自定义链接' ? '' : ' style="display:none"'; ?>></td>
                                 <td><input type="url" class="large-text" name="asfm_mirror_url[]" value="<?php echo esc_attr($url); ?>" placeholder="https://pan.baidu.com/s/..."></td>
                                 <td><input type="text" class="regular-text" name="asfm_mirror_code[]" value="<?php echo esc_attr($code); ?>" placeholder="如 abcd"></td>
                                 <td><button type="button" class="button-link asfm-mirror-remove" aria-label="移除">移除</button></td>
@@ -279,8 +281,9 @@ final class MetaBox
         $labels = isset($_POST['asfm_mirror_label']) && is_array($_POST['asfm_mirror_label']) ? wp_unslash($_POST['asfm_mirror_label']) : [];
         $urls   = isset($_POST['asfm_mirror_url']) && is_array($_POST['asfm_mirror_url']) ? wp_unslash($_POST['asfm_mirror_url']) : [];
         $codes  = isset($_POST['asfm_mirror_code']) && is_array($_POST['asfm_mirror_code']) ? wp_unslash($_POST['asfm_mirror_code']) : [];
+        $customs = isset($_POST['asfm_mirror_custom']) && is_array($_POST['asfm_mirror_custom']) ? wp_unslash($_POST['asfm_mirror_custom']) : [];
 
-        update_post_meta($post_id, '_asfm_mirrors', self::parse_mirror_rows($labels, $urls, $codes));
+        update_post_meta($post_id, '_asfm_mirrors', self::parse_mirror_rows($labels, $urls, $codes, $customs));
 
         $shots = isset($_POST['asfm_screenshots']) ? sanitize_text_field((string) wp_unslash($_POST['asfm_screenshots'])) : '';
         $ids   = array_values(array_filter(array_map('absint', explode(',', $shots))));
@@ -312,9 +315,10 @@ final class MetaBox
      * @param array<int, mixed> $labels 网盘名称。
      * @param array<int, mixed> $urls   链接。
      * @param array<int, mixed> $codes  提取码。
+     * @param array<int, mixed> $customs 自定义名称。
      * @return array<int, array<string, string>>
      */
-    public static function parse_mirror_rows(array $labels, array $urls, array $codes): array
+    public static function parse_mirror_rows(array $labels, array $urls, array $codes, array $customs = []): array
     {
         $rows = [];
 
@@ -322,6 +326,11 @@ final class MetaBox
             $url   = esc_url_raw(trim((string) ($urls[$index] ?? '')));
             $label = sanitize_text_field((string) $label);
             $code  = sanitize_text_field((string) ($codes[$index] ?? ''));
+            $custom = sanitize_text_field((string) ($customs[$index] ?? ''));
+
+            if ($label === '自定义链接' || $label === '') {
+                $label = $custom !== '' ? $custom : '自定义链接';
+            }
 
             if ($url === '' || preg_match('#^https?://#i', $url) !== 1) {
                 continue;
