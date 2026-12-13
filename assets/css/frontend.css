@@ -338,12 +338,14 @@
 
 .asfm-shots__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 460px));
     gap: 10px;
+    justify-content: start;
 }
 
 .asfm-shots__grid img {
     width: 100%;
+    max-width: 460px;
     height: auto;
     display: block;
     border: 1px solid var(--asfm-border);
@@ -450,8 +452,10 @@ html.asfm-lightbox-open {
     margin: 0;
     padding: 0;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
 }
 
 .asfm-dl-list__item {
