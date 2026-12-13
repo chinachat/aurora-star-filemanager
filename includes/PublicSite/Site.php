@@ -360,8 +360,15 @@ final class Site
         }
 
         $tags = get_the_terms($post_id, DownloadPostType::TAX_TAG);
+        $shots = self::screenshots($post_id);
+        $bg    = (string) ($shots[0] ?? '');
         ?>
-        <article class="asfm-card-front">
+        <article class="asfm-card-front<?php echo $bg !== '' ? ' has-shot-bg' : ''; ?>">
+            <?php if ($bg !== '') : ?>
+                <span class="asfm-card-front__bg"
+                      style="<?php echo esc_attr('background-image:url("' . esc_url($bg) . '")'); ?>"
+                      aria-hidden="true"></span>
+            <?php endif; ?>
             <div class="asfm-card-front__top">
                 <span class="asfm-card-front__icon">▣</span>
                 <span class="asfm-card-front__pills">

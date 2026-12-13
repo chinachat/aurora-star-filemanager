@@ -644,3 +644,25 @@ html.asfm-lightbox-open {
     border-color: #bbf7d0 !important;
     color: #166534 !important;
 }
+/* 卡片背景：软件截图虚化 + 20% 透明度 */
+.asfm-card-front {
+    position: relative;
+    overflow: hidden;
+}
+
+.asfm-card-front__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    filter: blur(10px);
+    transform: scale(1.12);
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+.asfm-card-front > *:not(.asfm-card-front__bg) {
+    position: relative;
+    z-index: 1;
+}
