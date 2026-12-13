@@ -366,11 +366,15 @@ final class Site
 
         $bg_opacity = max(0, min(100, (int) Settings::get('card_bg_opacity', 40))) / 100;
         $bg_style   = 'background-image:url("' . esc_url($bg) . '");opacity:' . $bg_opacity;
+        $mask_opacity = max(0, min(100, (int) Settings::get('card_mask_opacity', 80))) / 100;
         ?>
         <article class="asfm-card-front<?php echo $bg !== '' ? ' has-shot-bg' : ''; ?>">
             <?php if ($bg !== '') : ?>
                 <span class="asfm-card-front__bg"
                       style="<?php echo esc_attr($bg_style); ?>"
+                      aria-hidden="true"></span>
+                <span class="asfm-card-front__mask"
+                      style="<?php echo esc_attr('opacity:' . $mask_opacity); ?>"
                       aria-hidden="true"></span>
             <?php endif; ?>
             <div class="asfm-card-front__top">

@@ -35,6 +35,49 @@ while (have_posts()) :
     $tags      = get_the_term_list($post_id, DownloadPostType::TAX_TAG, '', ' ');
     ?>
     <main class="asfm-front asfm-front--single">
+        <?php
+        $crumb_terms = get_the_terms($post_id, DownloadPostType::TAX_CAT);
+        $crumb_term  = null;
+
+        if (is_array($crumb_terms)) {
+            foreach ($crumb_terms as $term_item) {
+                if ($crumb_term === null || count(get_ancestors((int) $term_item->term_id, DownloadPostType::TAX_CAT, 'taxonomy')) > count(get_ancestors((int) $crumb_term->term_id, DownloadPostType::TAX_CAT, 'taxonomy'))) {
+                    $crumb_term = $term_item;
+                }
+            }
+        }
+
+        $crumbs = [
+            ['label' => '下载中心', 'url' => (string) get_post_type_archive_link(DownloadPostType::POST_TYPE)],
+        ];
+
+        if ($crumb_term !== null) {
+            $ancestors = array_reverse(get_ancestors((int) $crumb_term->term_id, DownloadPostType::TAX_CAT, 'taxonomy'));
+
+            foreach ($ancestors as $ancestor_id) {
+                $ancestor = get_term((int) $ancestor_id, DownloadPostType::TAX_CAT);
+
+                if (is_object($ancestor) && !is_wp_error($ancestor)) {
+                    $crumbs[] = ['label' => (string) $ancestor->name, 'url' => (string) get_term_link($ancestor)];
+                }
+            }
+
+            $crumbs[] = ['label' => (string) $crumb_term->name, 'url' => (string) get_term_link($crumb_term)];
+        }
+
+        $crumbs[] = ['label' => get_the_title($post_id), 'url' => ''];
+        ?>
+
+        <nav class="asfm-crumbs" aria-label="面包屑">
+            <?php foreach ($crumbs as $index => $crumb) : ?>
+                <?php if ($index > 0) : ?><span class="asfm-crumbs__sep">/</span><?php endif; ?>
+                <?php if ($crumb['url'] !== '' && $index < count($crumbs) - 1) : ?>
+                    <a href="<?php echo esc_url($crumb['url']); ?>"><?php echo esc_html($crumb['label']); ?></a>
+                <?php else : ?>
+                    <span class="asfm-crumbs__current"><?php echo esc_html($crumb['label']); ?></span>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </nav>
         <article class="asfm-detail">
             <header class="asfm-detail__head">
                 <h1><?php the_title(); ?></h1>

@@ -666,3 +666,10 @@ html.asfm-lightbox-open {
     position: relative;
     z-index: 1;
 }
+.asfm-card-front__mask {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #ffffff;
+    pointer-events: none;
+}

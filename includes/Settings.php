@@ -58,6 +58,7 @@ final class Settings
             'frontend_enabled'     => true,
             'per_page'             => 12,
             'card_bg_opacity'      => 40,
+            'card_mask_opacity'    => 80,
             'platforms'            => "windows=Windows
 macos=macOS
 linux=Linux
@@ -143,6 +144,7 @@ ios=iOS",
                 'frontend_enabled' => ['启用前台下载站', 'checkbox', '关闭后仅保留后台下载接口。'],
                 'per_page'         => ['列表每页条数', 'number', '下载站列表分页大小。'],
                 'card_bg_opacity'  => ['卡片背景透明度（%）', 'number', '0–100，默认 40；截图虚化背景的不透明度。'],
+                'card_mask_opacity' => ['卡片白色遮罩（%）', 'number', '0–100，默认 80；越大文字越清晰，0 为不遮。'],
                 'platforms'        => ['软件平台', 'textarea', '每行一个：key=名称，例如 windows=Windows。前台筛选、元框与自动分类都按这里生成。'],
                 'front_title'      => ['下载站标题', 'text', '下载主页顶部标题。'],
                 'front_subtitle'   => ['下载站副标题', 'text', '主页标题下的一句说明。'],
@@ -351,6 +353,7 @@ ios=iOS",
         $clean['per_page']             = min(100, max(1, (int) $clean['per_page']));
         $clean['audit_retention_days'] = max(1, (int) $clean['audit_retention_days']);
         $clean['card_bg_opacity']      = max(0, min(100, (int) $clean['card_bg_opacity']));
+        $clean['card_mask_opacity']    = max(0, min(100, (int) $clean['card_mask_opacity']));
 
         return $clean;
     }
