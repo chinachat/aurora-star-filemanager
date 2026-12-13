@@ -814,7 +814,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.3', '版本号为 1.0.3');
+check(ASFM_VERSION === '1.0.4', '版本号为 1.0.4');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -1171,6 +1171,7 @@ $abs = is_array($row) ? $shared . '/sub/' . $row['stored_name'] : '';
 check($row !== null && is_file($abs), '物理文件已落盘');
 check($row !== null && hash_file('sha256', $abs) === hash('sha256', $payload), '落盘内容与上传一致');
 check($row !== null && !empty($row['path_hash']), '写入 path_hash');
+check($row !== null && $row['stored_name'] === 'big.txt', '物理文件保留源文件名');
 
 $after = AuroraStar\FileManager\Services\Uploader::status($key);
 check(is_wp_error($after) && $after->get_error_code() === 'asfm_upload_not_found', '完成后会话已清理');

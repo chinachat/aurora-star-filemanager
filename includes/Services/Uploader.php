@@ -309,8 +309,13 @@ final class Uploader
         }
 
         $rel_path = Storage::unique_rel_path($root, $target_dir, $name);
-        $stored   = Storage::random_name($ext);
-        $final    = rtrim((string) $abs_dir, '/\\') . '/' . $stored;
+
+        // 默认保留源文件名；如需随机名可用过滤器关闭。
+        $stored = apply_filters('asfm_store_original_name', true)
+            ? basename($rel_path)
+            : Storage::random_name($ext);
+
+        $final = rtrim((string) $abs_dir, '/\\') . '/' . $stored;
 
         if (!Storage::move_into_place($merged, $final)) {
             self::discard($key, $dir);
