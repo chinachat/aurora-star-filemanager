@@ -78,45 +78,44 @@ while (have_posts()) :
                 <footer class="asfm-detail__tags">标签：<?php echo wp_kses_post($tags); ?></footer>
             <?php endif; ?>
 
-            <section class="asfm-downloadbox">
+                        <section class="asfm-downloadbox">
                 <h2 class="asfm-detail__section-title">下载地址</h2>
 
-                <div class="asfm-detail__actions">
+                <ul class="asfm-dl-list">
                     <?php if ($url !== '') : ?>
-                        <span class="asfm-dl-label"><?php echo esc_html($main_label); ?></span>
-                        <a class="asfm-btn asfm-btn--primary asfm-btn--lg" href="<?php echo esc_url($url); ?>" rel="nofollow">下载</a>
+                        <li class="asfm-dl-list__item">
+                            <a class="asfm-btn asfm-btn--primary" href="<?php echo esc_url($url); ?>" rel="nofollow">
+                                <?php echo esc_html($main_label); ?>
+                            </a>
+                            <span class="asfm-dl-meta">已下载 <?php echo esc_html(number_format_i18n($count)); ?> 次</span>
+                        </li>
                     <?php else : ?>
-                        <span class="asfm-muted">暂无可下载文件</span>
+                        <li class="asfm-dl-list__item"><span class="asfm-muted">暂无可下载文件</span></li>
                     <?php endif; ?>
 
-                    <?php if ($sha256 !== '') : ?>
-                        <span class="asfm-hash">SHA256：<code><?php echo esc_html($sha256); ?></code>
-                            <button type="button" class="asfm-copy" data-copy="<?php echo esc_attr($sha256); ?>">复制</button>
-                        </span>
-                    <?php endif; ?>
-                </div>
+                    <?php foreach ($mirrors as $mirror) : ?>
+                        <?php $mirror_url = Site::mirror_url($mirror); ?>
+                        <li class="asfm-dl-list__item">
+                            <?php if ($mirror_url !== '') : ?>
+                                <a class="asfm-btn" href="<?php echo esc_url($mirror_url); ?>"
+                                   <?php echo (($mirror['kind'] ?? '') === 'external') ? 'target="_blank" rel="nofollow noopener"' : ''; ?>>
+                                    <?php echo esc_html((string) ($mirror['label'] ?? '下载线路')); ?>
+                                </a>
+                            <?php endif; ?>
 
-                <?php if ($mirrors !== []) : ?>
-                    <div class="asfm-mirrors">
-                        <h3>其他下载线路</h3>
-                        <ul>
-                            <?php foreach ($mirrors as $mirror) : ?>
-                                <?php $mirror_url = Site::mirror_url($mirror); ?>
-                                <li>
-                                    <span class="asfm-mirrors__label"><?php echo esc_html((string) ($mirror['label'] ?? '线路')); ?></span>
-                                    <?php if ($mirror_url !== '') : ?>
-                                        <a class="asfm-btn asfm-btn--small" href="<?php echo esc_url($mirror_url); ?>"
-                                           <?php echo (($mirror['kind'] ?? '') === 'external') ? 'target="_blank" rel="nofollow noopener"' : ''; ?>>
-                                            下载
-                                        </a>
-                                    <?php endif; ?>
-                                    <?php if (!empty($mirror['code'])) : ?>
-                                        <span class="asfm-code">提取码：<code><?php echo esc_html((string) $mirror['code']); ?></code></span>
-                                    <?php endif; ?>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
+                            <?php if (!empty($mirror['code'])) : ?>
+                                <span class="asfm-dl-meta">提取码：<code><?php echo esc_html((string) $mirror['code']); ?></code>
+                                    <button type="button" class="asfm-copy-code" data-copy-code="<?php echo esc_attr((string) $mirror['code']); ?>">（点击复制）</button>
+                                </span>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+
+                <?php if ($sha256 !== '') : ?>
+                    <p class="asfm-hash">SHA256：<code><?php echo esc_html($sha256); ?></code>
+                        <button type="button" class="asfm-copy" data-copy="<?php echo esc_attr($sha256); ?>">复制</button>
+                    </p>
                 <?php endif; ?>
             </section>
         </article>

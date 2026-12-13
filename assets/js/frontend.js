@@ -2,6 +2,43 @@
 (function () {
     'use strict';
 
+    // 提取码 / SHA256 点击复制
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-copy-code], [data-copy]');
+
+        if (!button) {
+            return;
+        }
+
+        var text = button.getAttribute('data-copy-code') || button.getAttribute('data-copy') || '';
+
+        if (!text) {
+            return;
+        }
+
+        event.preventDefault();
+
+        var done = function () {
+            var original = button.textContent;
+            button.textContent = '已复制';
+            window.setTimeout(function () {
+                button.textContent = original;
+            }, 1200);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+            var area = document.createElement('textarea');
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            area.remove();
+            done();
+        }
+    });
+
     var links = Array.prototype.slice.call(document.querySelectorAll('[data-asfm-lightbox]'));
 
     if (!links.length) {
