@@ -150,36 +150,6 @@ final class Site
         echo '<div class="asfm-front">';
 
         if ($query->have_posts()) {
-            $children = get_terms(
-                [
-                    'taxonomy'   => DownloadPostType::TAX_CAT,
-                    'parent'     => (int) $term->term_id,
-                    'hide_empty' => false,
-                ]
-            );
-
-            if (!is_wp_error($children) && is_array($children) && $children !== []) {
-                echo '<div class="asfm-subcats">';
-
-                foreach ($children as $child) {
-                    $link = get_term_link($child);
-
-                    if (is_wp_error($link)) {
-                        continue;
-                    }
-
-                    echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
-                }
-
-
-                $all_link = get_term_link($term);
-
-                if (!is_wp_error($all_link)) {
-                    echo '<a class="asfm-subcat asfm-subcat--all" href="' . esc_url($all_link) . '">[全部 ' . esc_html((string) $term->name) . ']</a>';
-                }
-                echo '</div>';
-            }
-
             echo '<div class="asfm-grid">';
 
             while ($query->have_posts()) {
@@ -435,6 +405,37 @@ final class Site
     /**
      * 主下载链接（匿名令牌，2 小时）。
      */
+    /**
+     * 截图 URL 列表（兼容附件 ID 与旧 URL）。
+     *
+     * @return string[]
+     */
+    public static function screenshots(int $post_id): array
+    {
+        $raw = get_post_meta($post_id, '_asfm_screenshots', true);
+
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $urls = [];
+
+        foreach ($raw as $value) {
+            if (is_numeric($value)) {
+                $url = wp_get_attachment_image_url((int) $value, 'large');
+            } else {
+                $url = esc_url_raw((string) $value);
+            }
+
+            if (is_string($url) && preg_match('#^https?://#i', $url) === 1) {
+                $urls[] = $url;
+            }
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+
     public static function download_url(int $post_id): string
     {
         $file_id = (int) get_post_meta($post_id, '_asfm_file_id', true);

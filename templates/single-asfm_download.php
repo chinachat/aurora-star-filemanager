@@ -58,11 +58,19 @@ while (have_posts()) :
                 $ancestor = get_term((int) $ancestor_id, DownloadPostType::TAX_CAT);
 
                 if (is_object($ancestor) && !is_wp_error($ancestor)) {
-                    $crumbs[] = ['label' => (string) $ancestor->name, 'url' => (string) get_term_link($ancestor)];
+                    $ancestor_link = get_term_link($ancestor);
+
+                    if (!is_wp_error($ancestor_link)) {
+                        $crumbs[] = ['label' => (string) $ancestor->name, 'url' => (string) $ancestor_link];
+                    }
                 }
             }
 
-            $crumbs[] = ['label' => (string) $crumb_term->name, 'url' => (string) get_term_link($crumb_term)];
+            $term_link = get_term_link($crumb_term);
+
+            if (!is_wp_error($term_link)) {
+                $crumbs[] = ['label' => (string) $crumb_term->name, 'url' => (string) $term_link];
+            }
         }
 
         $crumbs[] = ['label' => get_the_title($post_id), 'url' => ''];
