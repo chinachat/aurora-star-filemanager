@@ -269,6 +269,8 @@ final class MetaBox
             : [];
         update_post_meta($post_id, '_asfm_platform', $platform);
 
+        PlatformCategories::sync($post_id);
+
         $license = isset($_POST['asfm_license']) ? sanitize_text_field((string) wp_unslash($_POST['asfm_license'])) : 'free';
         update_post_meta($post_id, '_asfm_license', in_array($license, self::LICENSES, true) ? $license : 'free');
 

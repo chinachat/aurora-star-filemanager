@@ -13,6 +13,7 @@ use AuroraStar\FileManager\Admin\Assets;
 use AuroraStar\FileManager\Admin\Menu;
 use AuroraStar\FileManager\Cpt\DownloadPostType;
 use AuroraStar\FileManager\Cpt\MetaBox;
+use AuroraStar\FileManager\Cpt\PlatformCategories;
 use AuroraStar\FileManager\PublicSite\Site;
 use AuroraStar\FileManager\Rest\DownloadController;
 use AuroraStar\FileManager\Rest\FileOpsController;
@@ -69,6 +70,7 @@ final class Plugin
 
             DownloadPostType::register_admin_hooks();
             MetaBox::register();
+            add_action('save_post_' . DownloadPostType::POST_TYPE, [PlatformCategories::class, 'sync'], 20);
         }
     }
 

@@ -302,6 +302,8 @@ final class Downloader
 
         fclose($handle);
 
+        self::bump_count((int) $file['id']);
+
         DownloadRepo::record([
             'user_id'     => (int) ($resolved['payload']['uid'] ?? 0),
             'file_id'     => (int) $file['id'],
@@ -317,6 +319,29 @@ final class Downloader
         exit;
     }
 
+    /**
+     * 累加下载条目的下载次数（按 file_id 关联的 asfm_download 文章）。
+     */
+    private static function bump_count(int $file_id): void
+    {
+        global $wpdb;
+
+        if ($file_id <= 0 || !function_exists('update_post_meta')) {
+            return;
+        }
+
+        $post_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_asfm_file_id' AND meta_value = %d",
+                $file_id
+            )
+        );
+
+        foreach ((array) $post_ids as $post_id) {
+            $current = (int) get_post_meta((int) $post_id, '_asfm_download_count', true);
+            update_post_meta((int) $post_id, '_asfm_download_count', $current + 1);
+        }
+    }
     private static function ip(): string
     {
         return isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field((string) $_SERVER['REMOTE_ADDR']) : '';

@@ -11,6 +11,7 @@ namespace AuroraStar\FileManager\Services;
 
 use AuroraStar\FileManager\Capabilities;
 use AuroraStar\FileManager\Cpt\DownloadPostType;
+use AuroraStar\FileManager\Cpt\PlatformCategories;
 use AuroraStar\FileManager\DB\FilesRepo;
 
 if (!defined('ABSPATH')) {
@@ -110,6 +111,8 @@ final class Publisher
             update_post_meta($post_id, '_asfm_sha256', (string) $file['sha256']);
             update_post_meta($post_id, '_asfm_version', $version);
             update_post_meta($post_id, '_asfm_platform', $platform);
+
+            PlatformCategories::sync($post_id);
             update_post_meta($post_id, '_asfm_download_count', 0);
 
             Audit::log('publish', ['root' => $root, 'rel_path' => $normalized, 'file_id' => (int) $file['id']]);

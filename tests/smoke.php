@@ -768,6 +768,15 @@ function add_post_meta(int $post_id, string $key, $value): bool
     return update_post_meta($post_id, $key, $value);
 }
 
+function get_post_type($post_id = 0): string
+{
+    return 'asfm_download';
+}
+
+function wp_set_object_terms($object_id, $terms, string $taxonomy, bool $append = false): array
+{
+    return [];
+}
 function get_the_ID(): int
 {
     return 1;
@@ -805,7 +814,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.1', '版本号为 1.0.1');
+check(ASFM_VERSION === '1.0.2', '版本号为 1.0.2');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 

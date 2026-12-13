@@ -38,15 +38,26 @@ while (have_posts()) :
         <article class="asfm-detail">
             <header class="asfm-detail__head">
                 <h1><?php the_title(); ?></h1>
-                <p class="asfm-detail__meta">
-                    <?php if ($version !== '') : ?><span>v<?php echo esc_html($version); ?></span><?php endif; ?>
-                    <?php foreach ($platforms as $platform) : ?>
-                        <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
-                    <?php endforeach; ?>
-                    <?php if ($size > 0) : ?><span><?php echo esc_html(Storage::format_bytes($size)); ?></span><?php endif; ?>
-                    <span><?php echo esc_html(number_format_i18n($count)); ?> 次下载</span>
-                    <span><?php echo esc_html(get_the_date()); ?></span>
-                </p>
+                                <ul class="asfm-detail__facts">
+                    <?php if ($version !== '') : ?>
+                        <li><span class="asfm-fact__label">版本</span><strong>v<?php echo esc_html($version); ?></strong></li>
+                    <?php endif; ?>
+                    <?php if ($size > 0) : ?>
+                        <li><span class="asfm-fact__label">文件大小</span><strong><?php echo esc_html(Storage::format_bytes($size)); ?></strong></li>
+                    <?php endif; ?>
+                    <?php if ($platforms !== []) : ?>
+                        <li>
+                            <span class="asfm-fact__label">运行平台</span>
+                            <span class="asfm-fact__pills">
+                                <?php foreach ($platforms as $platform) : ?>
+                                    <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
+                                <?php endforeach; ?>
+                            </span>
+                        </li>
+                    <?php endif; ?>
+                    <li><span class="asfm-fact__label">下载次数</span><strong><?php echo esc_html(number_format_i18n($count)); ?> 次</strong></li>
+                    <li><span class="asfm-fact__label">更新时间</span><strong><?php echo esc_html(get_the_modified_date()); ?></strong></li>
+                </ul>
             </header>
 
             <section class="asfm-shots">
