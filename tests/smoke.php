@@ -781,6 +781,11 @@ function wp_set_object_terms($object_id, $terms, string $taxonomy, bool $append 
 {
     return [];
 }
+function get_post($post_id = 0)
+{
+    return (object) ['ID' => (int) $post_id, 'post_type' => 'asfm_download', 'post_status' => 'publish'];
+}
+
 function get_the_ID(): int
 {
     return 1;
@@ -818,7 +823,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.17', '版本号为 1.0.17');
+check(ASFM_VERSION === '1.0.18', '版本号为 1.0.18');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -986,7 +991,7 @@ check(AuroraStar\FileManager\Services\Storage::format_bytes(1536) === '1.5 KB', 
 
 section('M1 REST');
 do_action('rest_api_init');
-check(count($GLOBALS['asfm_routes']) === 17, '注册 17 条文件与传输接口');
+check(count($GLOBALS['asfm_routes']) === 18, '注册 18 条文件与传输接口');
 check(isset($GLOBALS['asfm_routes']['aurora-star-filemanager/v1/files']), '包含 /files');
 check(isset($GLOBALS['asfm_routes']['aurora-star-filemanager/v1/files/tree']), '包含 /files/tree');
 check(isset($GLOBALS['asfm_routes']['aurora-star-filemanager/v1/files/reindex']), '包含 /files/reindex');
@@ -1284,6 +1289,10 @@ $hooks = $GLOBALS['asfm_hooks'];
 check(isset($hooks['admin_post_asfm_create_share']), '注册创建分享入口');
 check(isset($hooks['admin_post_asfm_share_download']), '注册分享下载入口');
 check(isset($hooks['admin_post_nopriv_asfm_share_download']), '注册匿名分享下载入口');
+
+check(AuroraStar\FileManager\Rest\RatingController::rate(new WP_REST_Request(['id' => 227, 'rating' => 5]))->get_data()['count'] === 1, '提交评分');
+check(is_wp_error(AuroraStar\FileManager\Rest\RatingController::rate(new WP_REST_Request(['id' => 227, 'rating' => 4]))), '同 IP 重复评分被拦截');
+check(is_wp_error(AuroraStar\FileManager\Rest\RatingController::rate(new WP_REST_Request(['id' => 227, 'rating' => 9]))), '非法评分被拒绝');
 
 section('M7 前台下载站');
 $mirror_rows = AuroraStar\FileManager\Cpt\MetaBox::parse_mirrors(

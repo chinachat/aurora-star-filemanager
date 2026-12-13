@@ -16,6 +16,7 @@ use AuroraStar\FileManager\Cpt\MetaBox;
 use AuroraStar\FileManager\Cpt\PlatformCategories;
 use AuroraStar\FileManager\PublicSite\Site;
 use AuroraStar\FileManager\Rest\DownloadController;
+use AuroraStar\FileManager\Rest\RatingController;
 use AuroraStar\FileManager\Rest\FileOpsController;
 use AuroraStar\FileManager\Rest\FilesController;
 use AuroraStar\FileManager\Rest\ShareController;
@@ -48,10 +49,12 @@ final class Plugin
         add_action('init', [DownloadPostType::class, 'register'], 5);
         add_action('init', [DownloadPostType::class, 'register_taxonomies'], 5);
         add_action('init', [$this, 'maybe_flush_rewrite']);
+        add_filter('comments_open', [$this, 'comments_open'], 10, 2);
         add_action('rest_api_init', [FilesController::class, 'register_routes']);
         add_action('rest_api_init', [FileOpsController::class, 'register_routes']);
         add_action('rest_api_init', [UploadController::class, 'register_routes']);
         add_action('rest_api_init', [DownloadController::class, 'register_routes']);
+        add_action('rest_api_init', [RatingController::class, 'register_routes']);
         add_action('admin_post_asfm_download', [DownloadController::class, 'stream']);
         add_action('admin_post_nopriv_asfm_download', [DownloadController::class, 'stream']);
         add_action('admin_post_asfm_create_share', [ShareController::class, 'handle_create']);
@@ -72,6 +75,15 @@ final class Plugin
             MetaBox::register();
             add_action('save_post_' . DownloadPostType::POST_TYPE, [PlatformCategories::class, 'sync'], 20);
         }
+    }
+
+    public function comments_open($open, $post_id)
+    {
+        if (get_post_type((int) $post_id) === DownloadPostType::POST_TYPE) {
+            return true;
+        }
+
+        return $open;
     }
 
     public function load_textdomain(): void

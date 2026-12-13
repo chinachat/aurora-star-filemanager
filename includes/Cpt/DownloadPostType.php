@@ -44,7 +44,7 @@ final class DownloadPostType
                 'has_archive'        => 'downloads',
                 'rewrite'            => ['slug' => 'download', 'with_front' => false],
                 'menu_icon'          => 'dashicons-download',
-                'supports'           => ['title', 'editor', 'excerpt', 'thumbnail', 'revisions'],
+                'supports'           => ['title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'comments'],
                 'show_in_rest'       => true,
                 'rest_base'          => 'downloads',
                 'capability_type'    => 'post',

@@ -80,6 +80,12 @@ final class Site
                 ASFM_VERSION,
                 true
             );
+
+            wp_localize_script(
+                'asfm-frontend',
+                'asfmFront',
+                ['restUrl' => esc_url_raw(rest_url('aurora-star-filemanager/v1'))]
+            );
         }
     }
 

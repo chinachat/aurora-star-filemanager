@@ -766,3 +766,40 @@ html.asfm-lightbox-open {
 .asfm-card-front__top {
     justify-content: flex-end;
 }
+/* 评分 */
+.asfm-rating {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--asfm-border);
+}
+
+.asfm-stars {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+}
+
+.asfm-star {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 28px;
+    line-height: 1;
+    color: #d1d5db;
+    cursor: pointer;
+}
+
+.asfm-star.is-filled,
+.asfm-star:hover {
+    color: #f59e0b;
+}
+
+.asfm-rating__text {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+#comments {
+    margin-top: 32px;
+}

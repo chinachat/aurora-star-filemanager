@@ -39,6 +39,57 @@
         }
     });
 
+    // 评分
+    document.querySelectorAll('.asfm-rating').forEach(function (box) {
+        var postId = box.getAttribute('data-post-id');
+        var stars = box.querySelectorAll('.asfm-star');
+        var text = box.querySelector('.asfm-rating__text');
+        var api = (window.asfmFront && window.asfmFront.restUrl) || '';
+
+        if (!text) {
+            return;
+        }
+
+        function paint(avg) {
+            stars.forEach(function (star, index) {
+                star.classList.toggle('is-filled', index < Math.round(avg));
+            });
+        }
+
+        paint(parseFloat(text.getAttribute('data-avg')) || 0);
+
+        stars.forEach(function (star) {
+            star.addEventListener('click', function () {
+                if (!api) {
+                    return;
+                }
+
+                var value = parseInt(star.getAttribute('data-value'), 10);
+
+                fetch(api.replace(/\/$/, '') + '/downloads/' + encodeURIComponent(postId) + '/rate', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({rating: value})
+                }).then(function (response) {
+                    return response.json().then(function (data) {
+                        if (!response.ok) {
+                            throw new Error(data && data.message ? data.message : '评分失败');
+                        }
+
+                        return data;
+                    });
+                }).then(function (data) {
+                    paint(data.average);
+                    text.setAttribute('data-avg', data.average);
+                    text.setAttribute('data-count', data.count);
+                    text.textContent = data.average + ' 分 · ' + data.count + ' 人评分';
+                }).catch(function (error) {
+                    window.alert(error.message);
+                });
+            });
+        });
+    });
     // 截图横向滑动
     document.querySelectorAll('[data-asfm-slider]').forEach(function (slider) {
         var track = slider.querySelector('.asfm-shots__track');

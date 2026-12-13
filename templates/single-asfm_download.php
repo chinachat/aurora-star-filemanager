@@ -188,7 +188,29 @@ while (have_posts()) :
                     </p>
                 <?php endif; ?>
             </section>
+            <section class="asfm-rating" data-post-id="<?php echo esc_attr((string) $post_id); ?>">
+                <h2 class="asfm-detail__section-title">评分</h2>
+                <div class="asfm-stars" role="group" aria-label="评分">
+                    <?php for ($star = 1; $star <= 5; $star++) : ?>
+                        <button type="button" class="asfm-star" data-value="<?php echo esc_attr((string) $star); ?>" aria-label="<?php echo esc_attr((string) $star); ?> 星">★</button>
+                    <?php endfor; ?>
+                </div>
+                <?php
+                $rating_sum = (int) get_post_meta($post_id, '_asfm_rating_sum', true);
+                $rating_cnt = (int) get_post_meta($post_id, '_asfm_rating_count', true);
+                $rating_avg = $rating_cnt > 0 ? round($rating_sum / $rating_cnt, 1) : 0;
+                ?>
+                <p class="asfm-rating__text" data-avg="<?php echo esc_attr((string) $rating_avg); ?>" data-count="<?php echo esc_attr((string) $rating_cnt); ?>">
+                    <?php
+                    echo $rating_cnt > 0
+                        ? esc_html($rating_avg . ' 分 · ' . $rating_cnt . ' 人评分')
+                        : '还没有评分';
+                    ?>
+                </p>
+            </section>
         </article>
+
+        <?php comments_template(); ?>
     </main>
     <?php
 endwhile;
