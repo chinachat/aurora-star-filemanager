@@ -707,3 +707,17 @@ html.asfm-lightbox-open {
         justify-content: flex-start;
     }
 }
+/* 卡片阴影 */
+.asfm-card-front {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.asfm-card-front:hover {
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    transform: translateY(-2px);
+}
+
+.asfm-card-front__top {
+    justify-content: flex-end;
+}

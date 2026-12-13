@@ -330,7 +330,6 @@ final class Site
                       aria-hidden="true"></span>
             <?php endif; ?>
             <div class="asfm-card-front__top">
-                <span class="asfm-card-front__icon">▣</span>
                 <span class="asfm-card-front__pills">
                     <?php foreach ($platforms as $platform) : ?>
                         <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
