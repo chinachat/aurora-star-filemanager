@@ -149,6 +149,30 @@ final class Site
         echo '<div class="asfm-front">';
 
         if ($query->have_posts()) {
+            $children = get_terms(
+                [
+                    'taxonomy'   => DownloadPostType::TAX_CAT,
+                    'parent'     => (int) $term->term_id,
+                    'hide_empty' => false,
+                ]
+            );
+
+            if (!is_wp_error($children) && is_array($children) && $children !== []) {
+                echo '<div class="asfm-subcats">';
+
+                foreach ($children as $child) {
+                    $link = get_term_link($child);
+
+                    if (is_wp_error($link)) {
+                        continue;
+                    }
+
+                    echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
+                }
+
+                echo '</div>';
+            }
+
             echo '<div class="asfm-grid">';
 
             while ($query->have_posts()) {
@@ -230,6 +254,30 @@ final class Site
 
             if (!empty($term->description)) {
                 echo '<p class="asfm-cat__desc">' . esc_html((string) $term->description) . '</p>';
+            }
+
+            $children = get_terms(
+                [
+                    'taxonomy'   => DownloadPostType::TAX_CAT,
+                    'parent'     => (int) $term->term_id,
+                    'hide_empty' => false,
+                ]
+            );
+
+            if (!is_wp_error($children) && is_array($children) && $children !== []) {
+                echo '<div class="asfm-subcats">';
+
+                foreach ($children as $child) {
+                    $link = get_term_link($child);
+
+                    if (is_wp_error($link)) {
+                        continue;
+                    }
+
+                    echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
+                }
+
+                echo '</div>';
             }
 
             echo '<div class="asfm-grid">';

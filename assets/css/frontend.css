@@ -511,3 +511,28 @@ html.asfm-lightbox-open {
     flex-wrap: wrap;
     gap: 4px;
 }
+/* 二级分类链接 */
+.asfm-subcats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+}
+
+.asfm-subcat {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 13px;
+    line-height: 1.6;
+    text-decoration: none;
+}
+
+.asfm-subcat:hover {
+    background: #e0e7ff;
+    border-color: #818cf8;
+    color: #312e81;
+}
