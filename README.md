@@ -2,6 +2,9 @@
 
 WordPress 插件：**沙箱化文件管理器 + 前台下载站**。
 
+- GitHub 仓库：<https://github.com/chinachat/aurora-star-filemanager>
+- 插件作者：[chinachat](<https://github.com/chinachat/aurora-star-filemanager>)
+
 - 后台：文件浏览、上传、下载、类型管控、审计
 - 前台：下载条目（说明 / 标签 / 大小 / SHA256 / 分流线路）
 - 安全：只挂载 `uploads/aurora-star-filemanager/`，不暴露主题与插件源码
@@ -120,3 +123,7 @@ tools\php\php.exe aurora-star-filemanager\tests\smoke.php
 ## License
 
 GPL-2.0-or-later
+
+## 仓库
+
+<https://github.com/chinachat/aurora-star-filemanager>

@@ -1,14 +1,16 @@
 === Aurora Star 文件管理器 ===
-Contributors: aurorastar
+Contributors: chinachat
 Tags: file manager, download, file upload, download manager
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.0.22
+Stable tag: 1.0.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 沙箱化的文件管理器 + 前台下载站：权限、文件类型管控、限速、分流线路与下载统计。
+
+GitHub 仓库：https://github.com/chinachat/aurora-star-filemanager
 
 == Description ==
 
@@ -45,6 +47,15 @@ Aurora Star 文件管理器把文件访问限制在 `wp-content/uploads/aurora-s
 若开启了 X-Sendfile / X-Accel-Redirect，PHP 不参与传输，限速会失效。两者只能二选一。
 
 == Changelog ==
+
+= 1.0.23 =
+* 插件说明、作者与页面链接指向 GitHub 仓库。
+
+= 1.0.22 =
+* 下载站名称、面包屑与浏览器标题使用后台「下载站标题」设置。
+
+= 1.0.21 =
+* 软件截图统一 460:294 画幅并自动裁切。
 
 = 0.9.0 =
 * 关联文件改为下拉选择；截图改为媒体库多选；下载地址名称可编辑；标签前缀；下载区底部化。

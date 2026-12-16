@@ -823,8 +823,11 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.22', '版本号为 1.0.22');
+check(ASFM_VERSION === '1.0.23', '版本号为 1.0.23');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
+$asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
+check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
+check(strpos($asfm_plugin_source, 'Author URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '作者链接指向仓库');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
 section('激活');
