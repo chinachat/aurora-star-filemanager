@@ -823,7 +823,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.23', '版本号为 1.0.23');
+check(ASFM_VERSION === '1.0.24', '版本号为 1.0.24');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 $asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
 check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
@@ -1366,11 +1366,27 @@ if (!function_exists('get_the_title')) {
         return '图片压缩工具';
     }
 }
+if (!function_exists('get_bloginfo')) {
+    function get_bloginfo(string $show = ''): string
+    {
+        return $show === 'name' ? 'Aurora Star' : '';
+    }
+}
+if (!function_exists('get_queried_object')) {
+    function get_queried_object()
+    {
+        return $GLOBALS['asfm_doc_term'] ?? null;
+    }
+}
 $GLOBALS['asfm_doc_query'] = 'archive';
-check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '资源下载中心', '下载中心浏览器标题跟随设置');
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '资源下载中心 - Aurora Star', '聚合页浏览器标题为 页面名 - 站点名');
+$GLOBALS['asfm_doc_query'] = 'tax';
+$GLOBALS['asfm_doc_term'] = (object) ['name' => '系统工具'];
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '系统工具 - Aurora Star', '分类页浏览器标题为 分类名 - 站点名');
 $GLOBALS['asfm_doc_query'] = 'single';
-check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '图片压缩工具 - 资源下载中心', '单条页浏览器标题带下载站名称');
-unset($GLOBALS['asfm_doc_query']);
+$GLOBALS['asfm_doc_query'] = 'single';
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '图片压缩工具 - Aurora Star', '详情页浏览器标题为 软件名 - 站点名');
+unset($GLOBALS['asfm_doc_query'], $GLOBALS['asfm_doc_term']);
 update_option('asfm_settings', $asfm_title_settings);
 $asfm_single_tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php');
 check(strpos($asfm_single_tpl, "['label' => Site::title(),") !== false, '详情页面包屑读取后台下载站名称');

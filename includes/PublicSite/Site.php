@@ -41,36 +41,40 @@ final class Site
     }
 
     /**
-     * 下载站相关页面的浏览器标题使用后台设置的下载站名称。
+     * 下载站相关页面的浏览器标题：页面名称 - 站点名称。
+     *
+     * 聚合页使用后台设置的下载站标题（默认「下载中心」），
+     * 详情页使用软件名称，分类/标签页使用分类名称，后缀取后台「站点标题」。
      *
      * @param string $title 默认标题。
      */
     public static function document_title(string $title): string
     {
+        $site_name = trim((string) get_bloginfo('name'));
+        $suffix    = $site_name !== '' ? ' - ' . $site_name : '';
+
         if (is_post_type_archive(DownloadPostType::POST_TYPE)) {
-            return self::title();
+            return self::title() . $suffix;
         }
 
         if (is_tax(DownloadPostType::TAX_CAT) || is_tax(DownloadPostType::TAX_TAG)) {
             $term = get_queried_object();
 
             if (is_object($term) && isset($term->name)) {
-                return (string) $term->name . ' - ' . self::title();
+                return (string) $term->name . $suffix;
             }
 
-            return self::title();
+            return self::title() . $suffix;
         }
 
         if (is_singular(DownloadPostType::POST_TYPE)) {
             $name = get_the_title();
 
-            return $name !== '' ? $name . ' - ' . self::title() : self::title();
+            return $name !== '' ? $name . $suffix : self::title() . $suffix;
         }
 
         return $title;
     }
-
-
     /**
      * 下载条目使用插件内的评论区模板。
      */
