@@ -1069,7 +1069,9 @@ html.asfm-lightbox-open {
 
 .asfm-hero .asfm-shot {
     flex: 0 0 100%;
+    width: 100%;
     max-width: 100%;
+    aspect-ratio: 460 / 294;
     display: block;
     overflow: hidden;
     border: 1px solid #e2eaf5;
@@ -1080,8 +1082,10 @@ html.asfm-lightbox-open {
 .asfm-hero .asfm-shots__track img {
     width: 100%;
     max-width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
+    object-fit: cover;
+    object-position: center top;
     border: 0;
     border-radius: 0;
 }
@@ -1154,7 +1158,7 @@ html.asfm-lightbox-open {
     flex: 1 1 0;
     min-width: 0;
     max-width: 144px;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 460 / 294;
     padding: 0;
     overflow: hidden;
     border: 2px solid transparent;
@@ -1182,6 +1186,7 @@ html.asfm-lightbox-open {
     border: 0;
     border-radius: 0;
     object-fit: cover;
+    object-position: center top;
 }
 
 .asfm-shots__empty {
