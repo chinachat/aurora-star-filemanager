@@ -823,7 +823,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.19', '版本号为 1.0.19');
+check(ASFM_VERSION === '1.0.20', '版本号为 1.0.20');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -1325,11 +1325,14 @@ $custom_row = AuroraStar\FileManager\Cpt\MetaBox::parse_mirror_rows(['自定义�
 check($custom_row[0]['label'] === '公司网盘', '自定义链接使用自定义名称');
 
 check(is_readable(dirname(__DIR__) . '/templates/single-asfm_download.php'), '单页模板存在');
+check(is_readable(dirname(__DIR__) . '/templates/comments.php'), '评论区模板存在');
+check(method_exists(AuroraStar\FileManager\PublicSite\Site::class, 'comments_template'), '评论区模板过滤器存在');
 check(is_readable(dirname(__DIR__) . '/templates/archive-asfm_download.php'), '归档模板存在');
 check(isset($GLOBALS['asfm_shortcodes']['asfm_downloads']), '注册下载列表短代码');
 
 check(method_exists(AuroraStar\FileManager\PublicSite\Site::class, 'screenshots'), '前台截图方法存在');
 check(method_exists(AuroraStar\FileManager\PublicSite\Site::class, 'card'), '前台卡片方法存在');
+check(strpos((string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php'), 'asfm-hero') !== false, '详情页使用新版主卡片结构');
 
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('tool-v2.3.1.exe') === '2.3.1', '从文件名提取版本号');
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('setup.exe') === '1.0.0', '无版本号时使用 1.0.0');

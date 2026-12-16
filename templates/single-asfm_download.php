@@ -2,7 +2,7 @@
 /**
  * 单一下载条目模板（主题可覆盖）。
  *
- * 结构：标题 → 下载说明 → 文件截图 → 下载区（底部）。
+ * 版式：面包屑 → 主卡片（截图 / 核心信息）→ 下载地址 → 介绍与评分 → 评论。
  *
  * @package AuroraStar\FileManager
  */
@@ -22,18 +22,25 @@ get_header();
 while (have_posts()) :
     the_post();
 
-    $post_id   = (int) get_the_ID();
-    $version   = (string) get_post_meta($post_id, '_asfm_version', true);
-    $platforms = Site::platforms($post_id);
-    $size      = (int) get_post_meta($post_id, '_asfm_size', true);
-    $sha256    = (string) get_post_meta($post_id, '_asfm_sha256', true);
-    $count     = (int) get_post_meta($post_id, '_asfm_download_count', true);
-    $url       = Site::download_url($post_id);
-    $mirrors   = Site::mirrors($post_id);
-    $main_label = (string) (get_post_meta($post_id, '_asfm_main_label', true) ?: '本地下载');
-    $shots     = Site::screenshots($post_id);
-    $tags      = get_the_term_list($post_id, DownloadPostType::TAX_TAG, '', ' ');
+    $post_id      = (int) get_the_ID();
+    $version      = (string) get_post_meta($post_id, '_asfm_version', true);
+    $platforms    = Site::platforms($post_id);
+    $size         = (int) get_post_meta($post_id, '_asfm_size', true);
+    $sha256       = (string) get_post_meta($post_id, '_asfm_sha256', true);
+    $count        = (int) get_post_meta($post_id, '_asfm_download_count', true);
+    $url          = Site::download_url($post_id);
+    $mirrors      = Site::mirrors($post_id);
+    $main_label   = (string) (get_post_meta($post_id, '_asfm_main_label', true) ?: '本地下载');
+    $shots        = Site::screenshots($post_id);
+    $shots_count  = count($shots);
+    $tagline      = wp_strip_all_tags((string) get_the_excerpt($post_id));
+    $rating_sum   = (int) get_post_meta($post_id, '_asfm_rating_sum', true);
+    $rating_cnt   = (int) get_post_meta($post_id, '_asfm_rating_count', true);
+    $rating_avg   = $rating_cnt > 0 ? round($rating_sum / $rating_cnt, 1) : 0;
+    $tag_terms    = get_the_terms($post_id, DownloadPostType::TAX_TAG);
+    $has_download = ($url !== '' || $mirrors !== []);
     ?>
+
     <main class="asfm-front asfm-front--single">
         <?php
         $crumb_terms = get_the_terms($post_id, DownloadPostType::TAX_CAT);
@@ -86,81 +93,124 @@ while (have_posts()) :
                 <?php endif; ?>
             <?php endforeach; ?>
         </nav>
-        <article class="asfm-detail">
-            <header class="asfm-detail__head">
-                <h1><?php the_title(); ?></h1>
-                                <ul class="asfm-detail__facts">
-                    <?php if ($version !== '') : ?>
-                        <li><span class="asfm-fact__label">版本</span><strong>v<?php echo esc_html($version); ?></strong></li>
-                    <?php endif; ?>
-                    <?php if ($size > 0) : ?>
-                        <li><span class="asfm-fact__label">文件大小</span><strong><?php echo esc_html(Storage::format_bytes($size)); ?></strong></li>
-                    <?php endif; ?>
-                    <?php if ($platforms !== []) : ?>
-                        <li>
-                            <span class="asfm-fact__label">运行平台</span>
-                            <span class="asfm-fact__pills">
-                                <?php foreach ($platforms as $platform) : ?>
-                                    <span class="asfm-pill"><?php echo esc_html($platform); ?></span>
-                                <?php endforeach; ?>
-                            </span>
-                        </li>
-                    <?php endif; ?>
-                    <li><span class="asfm-fact__label">下载次数</span><strong><?php echo esc_html(number_format_i18n($count)); ?> 次</strong></li>
-                    <li><span class="asfm-fact__label">更新时间</span><strong><?php echo esc_html(get_the_modified_date()); ?></strong></li>
-                </ul>
-            </header>
 
-                            <section class="asfm-shots" data-asfm-slider>
-                    <h2 class="asfm-detail__section-title">文件截图</h2>
+        <article class="asfm-detail-page">
+            <section class="asfm-hero asfm-panel">
+                <div class="asfm-hero__media">
+                    <?php if ($shots_count > 0) : ?>
+                        <section class="asfm-shots" data-asfm-slider aria-label="软件截图">
+                            <div class="asfm-shots__stage">
+                                <div class="asfm-shots__viewport">
+                                    <div class="asfm-shots__track">
+                                        <?php foreach ($shots as $shot) : ?>
+                                            <?php
+                                            $link_classes = (array) apply_filters('asfm_screenshot_link_classes', ['asfm-shot']);
+                                            ?>
+                                            <a class="<?php echo esc_attr(implode(' ', array_map('sanitize_html_class', $link_classes))); ?>"
+                                               href="<?php echo esc_url($shot); ?>"
+                                               data-asfm-lightbox data-full="<?php echo esc_url($shot); ?>">
+                                                <img src="<?php echo esc_url($shot); ?>" alt="<?php echo esc_attr(get_the_title($post_id)); ?>" loading="lazy" decoding="async">
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
 
-                    <div class="asfm-shots__viewport">
-                        <div class="asfm-shots__track">
-                            <?php foreach ($shots as $shot) : ?>
-                                <?php
-                                $link_classes = (array) apply_filters('asfm_screenshot_link_classes', ['asfm-shot']);
-                                ?>
-                                <a class="<?php echo esc_attr(implode(' ', array_map('sanitize_html_class', $link_classes))); ?>"
-                                   href="<?php echo esc_url($shot); ?>"
-                                   data-asfm-lightbox data-full="<?php echo esc_url($shot); ?>">
-                                    <img src="<?php echo esc_url($shot); ?>" alt="<?php echo esc_attr(get_the_title($post_id)); ?>" loading="lazy">
-                                </a>
-                            <?php endforeach; ?>
+                                <?php if ($shots_count > 1) : ?>
+                                    <div class="asfm-shots__nav">
+                                        <button type="button" class="asfm-shots__prev" aria-label="上一张截图">‹</button>
+                                        <button type="button" class="asfm-shots__next" aria-label="下一张截图">›</button>
+                                    </div>
+                                    <span class="asfm-shots__counter" data-asfm-counter aria-hidden="true">1 / <?php echo esc_html((string) $shots_count); ?></span>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if ($shots_count > 1) : ?>
+                                <div class="asfm-shots__thumbs" role="tablist" aria-label="软件截图缩略图">
+                                    <?php foreach ($shots as $index => $shot) : ?>
+                                        <button type="button"
+                                                class="asfm-shots__thumb<?php echo $index === 0 ? ' is-active' : ''; ?>"
+                                                data-asfm-thumb="<?php echo esc_attr((string) $index); ?>"
+                                                aria-label="查看第 <?php echo esc_html((string) ($index + 1)); ?> 张截图"
+                                                aria-current="<?php echo $index === 0 ? 'true' : 'false'; ?>">
+                                            <img src="<?php echo esc_url($shot); ?>" alt="" loading="lazy" decoding="async">
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </section>
+                    <?php else : ?>
+                        <div class="asfm-shots__empty">
+                            <span class="asfm-shots__empty-icon" aria-hidden="true">▣</span>
+                            <span>暂无软件截图</span>
                         </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="asfm-hero__info">
+                    <?php if ($platforms !== [] || $crumb_term !== null) : ?>
+                        <div class="asfm-hero__badges">
+                            <?php foreach ($platforms as $platform) : ?>
+                                <span class="asfm-hero__badge asfm-hero__badge--platform"><?php echo esc_html($platform); ?></span>
+                            <?php endforeach; ?>
+
+                            <?php if ($crumb_term !== null) : ?>
+                                <?php $badge_link = get_term_link($crumb_term); ?>
+                                <?php if (!is_wp_error($badge_link)) : ?>
+                                    <a class="asfm-hero__badge asfm-hero__badge--cat" href="<?php echo esc_url((string) $badge_link); ?>"><?php echo esc_html((string) $crumb_term->name); ?></a>
+                                <?php else : ?>
+                                    <span class="asfm-hero__badge asfm-hero__badge--cat"><?php echo esc_html((string) $crumb_term->name); ?></span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <h1 class="asfm-hero__title"><?php the_title(); ?></h1>
+
+                    <?php if ($tagline !== '') : ?>
+                        <p class="asfm-hero__tagline"><?php echo esc_html($tagline); ?></p>
+                    <?php endif; ?>
+
+                    <div class="asfm-hero__rating">
+                        <span class="asfm-hero__stars<?php echo $rating_cnt > 0 ? '' : ' is-empty'; ?>" aria-hidden="true">★★★★★</span>
+                        <span class="asfm-hero__rating-text" data-asfm-rating-summary><?php echo $rating_cnt > 0 ? esc_html($rating_avg . ' 分 · ' . $rating_cnt . ' 人评分') : esc_html('还没有评分'); ?></span>
                     </div>
 
-                    <div class="asfm-shots__nav">
-                        <button type="button" class="asfm-shots__prev" aria-label="上一张截图">‹</button>
-                        <button type="button" class="asfm-shots__next" aria-label="下一张截图">›</button>
-                    </div>
-                </section>
+                    <ul class="asfm-detail__facts">
+                        <?php if ($version !== '') : ?>
+                            <li><span class="asfm-fact__label">版本</span><strong>v<?php echo esc_html($version); ?></strong></li>
+                        <?php endif; ?>
+                        <?php if ($size > 0) : ?>
+                            <li><span class="asfm-fact__label">文件大小</span><strong><?php echo esc_html(Storage::format_bytes($size)); ?></strong></li>
+                        <?php endif; ?>
+                        <li><span class="asfm-fact__label">下载次数</span><strong><?php echo esc_html(number_format_i18n($count)); ?> 次</strong></li>
+                        <li><span class="asfm-fact__label">更新时间</span><strong><?php echo esc_html(get_the_modified_date()); ?></strong></li>
+                    </ul>
 
-            <section class="asfm-detail__body">
-                <h2 class="asfm-detail__section-title">下载说明</h2>
-                <?php the_content(); ?>
+                    <?php if ($has_download) : ?>
+                        <div class="asfm-hero__actions">
+                            <a class="asfm-btn asfm-btn--primary asfm-btn--lg asfm-hero__cta"
+                               href="<?php echo esc_url($url !== '' ? $url : '#asfm-download'); ?>"
+                               rel="nofollow">立即下载</a>
+                            <span class="asfm-hero__cta-note">安全下载<?php if ($size > 0) : ?> <span class="asfm-dot">·</span> <?php echo esc_html(Storage::format_bytes($size)); ?><?php endif; ?></span>
+                        </div>
+                    <?php endif; ?>
+                </div>
             </section>
 
-            <?php if ($shots !== []) : ?>
-                
-            <?php endif; ?>
-
-            <?php if (is_string($tags) && $tags !== '') : ?>
-                <footer class="asfm-detail__tags">标签：<?php echo wp_kses_post($tags); ?></footer>
-            <?php endif; ?>
-
-                        <section class="asfm-downloadbox">
-                <h2 class="asfm-detail__section-title">下载地址</h2>
+            <section class="asfm-downloadbox asfm-panel" id="asfm-download">
+                <div class="asfm-panel__head">
+                    <h2 class="asfm-panel__title">下载地址</h2>
+                    <span class="asfm-panel__meta">已下载 <?php echo esc_html(number_format_i18n($count)); ?> 次</span>
+                </div>
 
                 <ul class="asfm-dl-list">
                     <?php if ($url !== '') : ?>
-                        <li class="asfm-dl-list__item">
+                        <li class="asfm-dl-list__item asfm-dl-list__item--main">
                             <a class="asfm-btn asfm-btn--primary" href="<?php echo esc_url($url); ?>" rel="nofollow">
                                 <?php echo esc_html($main_label); ?>
                             </a>
-                            <span class="asfm-dl-meta">已下载 <?php echo esc_html(number_format_i18n($count)); ?> 次</span>
+                            <span class="asfm-dl-meta">推荐 · 已下载 <?php echo esc_html(number_format_i18n($count)); ?> 次</span>
                         </li>
-                    <?php else : ?>
-                        <li class="asfm-dl-list__item"><span class="asfm-muted">暂无可下载文件</span></li>
                     <?php endif; ?>
 
                     <?php foreach ($mirrors as $mirror) : ?>
@@ -175,39 +225,78 @@ while (have_posts()) :
 
                             <?php if (!empty($mirror['code'])) : ?>
                                 <span class="asfm-dl-meta">提取码：<code><?php echo esc_html((string) $mirror['code']); ?></code>
-                                    <button type="button" class="asfm-copy-code" data-copy-code="<?php echo esc_attr((string) $mirror['code']); ?>">（点击复制）</button>
+                                    <button type="button" class="asfm-copy-code" data-copy-code="<?php echo esc_attr((string) $mirror['code']); ?>">复制</button>
                                 </span>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
+
+                    <?php if (!$has_download) : ?>
+                        <li class="asfm-dl-list__item"><span class="asfm-muted">暂无可下载文件</span></li>
+                    <?php endif; ?>
                 </ul>
 
                 <?php if ($sha256 !== '') : ?>
-                    <p class="asfm-hash">SHA256：<code><?php echo esc_html($sha256); ?></code>
-                        <button type="button" class="asfm-copy" data-copy="<?php echo esc_attr($sha256); ?>">复制</button>
-                    </p>
+                    <div class="asfm-hashbar">
+                        <span class="asfm-hashbar__label">SHA256</span>
+                        <code><?php echo esc_html($sha256); ?></code>
+                        <button type="button" class="asfm-copy" data-copy="<?php echo esc_attr($sha256); ?>">复制校验值</button>
+                    </div>
                 <?php endif; ?>
             </section>
-            <section class="asfm-rating" data-post-id="<?php echo esc_attr((string) $post_id); ?>">
-                <h2 class="asfm-detail__section-title">评分</h2>
-                <div class="asfm-stars" role="group" aria-label="评分">
-                    <?php for ($star = 1; $star <= 5; $star++) : ?>
-                        <button type="button" class="asfm-star" data-value="<?php echo esc_attr((string) $star); ?>" aria-label="<?php echo esc_attr((string) $star); ?> 星">★</button>
-                    <?php endfor; ?>
-                </div>
-                <?php
-                $rating_sum = (int) get_post_meta($post_id, '_asfm_rating_sum', true);
-                $rating_cnt = (int) get_post_meta($post_id, '_asfm_rating_count', true);
-                $rating_avg = $rating_cnt > 0 ? round($rating_sum / $rating_cnt, 1) : 0;
-                ?>
-                <p class="asfm-rating__text" data-avg="<?php echo esc_attr((string) $rating_avg); ?>" data-count="<?php echo esc_attr((string) $rating_cnt); ?>">
-                    <?php
-                    echo $rating_cnt > 0
-                        ? esc_html($rating_avg . ' 分 · ' . $rating_cnt . ' 人评分')
-                        : '还没有评分';
-                    ?>
-                </p>
-            </section>
+
+            <div class="asfm-detail-grid">
+                <section class="asfm-detail__body asfm-panel">
+                    <h2 class="asfm-panel__title">软件介绍</h2>
+                    <div class="asfm-detail__content"><?php the_content(); ?></div>
+
+                    <?php if (is_array($tag_terms) && $tag_terms !== []) : ?>
+                        <footer class="asfm-detail__tags">
+                            <span class="asfm-detail__tags-label">标签</span>
+                            <?php foreach ($tag_terms as $tag_term) : ?>
+                                <?php $tag_link = get_term_link($tag_term); ?>
+                                <?php if (!is_wp_error($tag_link)) : ?>
+                                    <a class="asfm-tag-pill" href="<?php echo esc_url((string) $tag_link); ?>">#<?php echo esc_html((string) $tag_term->name); ?></a>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </footer>
+                    <?php endif; ?>
+                </section>
+
+                <aside class="asfm-detail-side">
+                    <section class="asfm-rating asfm-panel" data-post-id="<?php echo esc_attr((string) $post_id); ?>">
+                        <h2 class="asfm-panel__title">用户评分</h2>
+
+                        <div class="asfm-rating__score">
+                            <strong class="asfm-rating__average" data-asfm-rating-average><?php echo $rating_cnt > 0 ? esc_html((string) $rating_avg) : esc_html('—'); ?></strong>
+                            <div class="asfm-rating__summary">
+                                <span class="asfm-rating__summary-stars<?php echo $rating_cnt > 0 ? '' : ' is-empty'; ?>" data-asfm-rating-stars aria-hidden="true">★★★★★</span>
+                                <p class="asfm-rating__text" data-avg="<?php echo esc_attr((string) $rating_avg); ?>" data-count="<?php echo esc_attr((string) $rating_cnt); ?>">
+                                    <?php echo $rating_cnt > 0 ? esc_html($rating_avg . ' 分 · ' . $rating_cnt . ' 人评分') : esc_html('还没有评分'); ?>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="asfm-rating__interactive">
+                            <p class="asfm-rating__hint">点击星星，为这款软件评分</p>
+                            <div class="asfm-stars" role="group" aria-label="评分">
+                                <?php for ($star = 1; $star <= 5; $star++) : ?>
+                                    <button type="button" class="asfm-star" data-value="<?php echo esc_attr((string) $star); ?>" aria-label="<?php echo esc_attr((string) $star); ?> 星">★</button>
+                                <?php endfor; ?>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="asfm-tips">
+                        <p class="asfm-tips__title"><span class="asfm-tips__icon" aria-hidden="true">i</span>温馨提示</p>
+                        <ul class="asfm-tips__list">
+                            <li>下载前请核对版本号与文件大小</li>
+                            <li>安装前建议校验文件 SHA256</li>
+                            <li>网盘提取码可一键复制</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
         </article>
 
         <?php comments_template(); ?>

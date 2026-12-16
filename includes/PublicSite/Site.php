@@ -27,7 +27,24 @@ final class Site
         add_action('wp_enqueue_scripts', [self::class, 'assets']);
         add_shortcode('asfm_downloads', [self::class, 'shortcode']);
         add_action('wp_head', [self::class, 'jsonld']);
+        add_filter('comments_template', [self::class, 'comments_template']);
     }
+    /**
+     * 下载条目使用插件内的评论区模板。
+     */
+    public static function comments_template(string $template): string
+    {
+        if (is_singular(DownloadPostType::POST_TYPE)) {
+            $custom = ASFM_DIR . 'templates/comments.php';
+
+            if (is_readable($custom)) {
+                return $custom;
+            }
+        }
+
+        return $template;
+    }
+
 
     /**
      * 主题可覆盖：主题目录下放同名模板即可。

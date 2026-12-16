@@ -44,6 +44,10 @@
         var postId = box.getAttribute('data-post-id');
         var stars = box.querySelectorAll('.asfm-star');
         var text = box.querySelector('.asfm-rating__text');
+        var average = box.querySelector('.asfm-rating__average');
+        var summary = document.querySelector('[data-asfm-rating-summary]');
+        var heroStars = document.querySelector('.asfm-hero__stars');
+        var summaryStars = box.querySelector('[data-asfm-rating-stars]');
         var api = (window.asfmFront && window.asfmFront.restUrl) || '';
 
         if (!text) {
@@ -81,6 +85,23 @@
                     });
                 }).then(function (data) {
                     paint(data.average);
+
+                    if (average) {
+                        average.textContent = data.average;
+                    }
+
+                    if (summaryStars) {
+                        summaryStars.classList.remove('is-empty');
+                    }
+
+                    if (heroStars) {
+                        heroStars.classList.remove('is-empty');
+                    }
+
+                    if (summary) {
+                        summary.textContent = data.average + ' 分 · ' + data.count + ' 人评分';
+                    }
+
                     text.setAttribute('data-avg', data.average);
                     text.setAttribute('data-count', data.count);
                     text.textContent = data.average + ' 分 · ' + data.count + ' 人评分';
@@ -100,18 +121,40 @@
             return;
         }
 
+        var slides = track.querySelectorAll('.asfm-shot');
+        var thumbs = Array.prototype.slice.call(slider.querySelectorAll('[data-asfm-thumb]'));
+        var counter = slider.querySelector('[data-asfm-counter]');
+
         function step() {
-            var first = track.querySelector('.asfm-shot');
+            var first = slides[0];
 
             return first ? first.getBoundingClientRect().width + 10 : track.clientWidth * 0.8;
         }
 
+        function currentIndex() {
+            if (!slides.length || step() <= 0) {
+                return 0;
+            }
+
+            return Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / step())));
+        }
+
         function update() {
             var max = track.scrollWidth - track.clientWidth - 4;
+            var active = currentIndex();
 
             slider.classList.toggle('is-static', track.scrollWidth <= track.clientWidth + 4);
             prev.disabled = track.scrollLeft <= 4;
             next.disabled = track.scrollLeft >= max;
+
+            if (counter) {
+                counter.textContent = (active + 1) + ' / ' + slides.length;
+            }
+
+            thumbs.forEach(function (thumb, i) {
+                thumb.classList.toggle('is-active', i === active);
+                thumb.setAttribute('aria-current', i === active ? 'true' : 'false');
+            });
         }
 
         prev.addEventListener('click', function () {
@@ -120,6 +163,12 @@
 
         next.addEventListener('click', function () {
             track.scrollBy({left: step(), behavior: 'smooth'});
+        });
+
+        thumbs.forEach(function (thumb, i) {
+            thumb.addEventListener('click', function () {
+                track.scrollTo({left: i * step(), behavior: 'smooth'});
+            });
         });
 
         track.addEventListener('scroll', update);
