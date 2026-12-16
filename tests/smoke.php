@@ -823,7 +823,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.24', '版本号为 1.0.24');
+check(ASFM_VERSION === '1.0.25', '版本号为 1.0.25');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 $asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
 check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
@@ -1378,15 +1378,35 @@ if (!function_exists('get_queried_object')) {
         return $GLOBALS['asfm_doc_term'] ?? null;
     }
 }
+if (!function_exists('is_front_page')) {
+    function is_front_page(): bool
+    {
+        return !empty($GLOBALS['asfm_is_front_page']);
+    }
+}
+if (!function_exists('locate_template')) {
+    function locate_template($template_names, $load = false, $require_once = false): string
+    {
+        return '';
+    }
+}
 $GLOBALS['asfm_doc_query'] = 'archive';
 check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '资源下载中心 - Aurora Star', '聚合页浏览器标题为 页面名 - 站点名');
 $GLOBALS['asfm_doc_query'] = 'tax';
 $GLOBALS['asfm_doc_term'] = (object) ['name' => '系统工具'];
 check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '系统工具 - Aurora Star', '分类页浏览器标题为 分类名 - 站点名');
 $GLOBALS['asfm_doc_query'] = 'single';
-$GLOBALS['asfm_doc_query'] = 'single';
 check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '图片压缩工具 - Aurora Star', '详情页浏览器标题为 软件名 - 站点名');
 unset($GLOBALS['asfm_doc_query'], $GLOBALS['asfm_doc_term']);
+check(AuroraStar\FileManager\PublicSite\Site::homepage_enabled() === false, '首页展示下载中心默认关闭');
+$asfm_home_settings = get_option('asfm_settings');
+update_option('asfm_settings', array_merge((array) $asfm_home_settings, ['homepage_downloads' => true]));
+$GLOBALS['asfm_is_front_page'] = true;
+check(AuroraStar\FileManager\PublicSite\Site::homepage_enabled() === true, '可开启首页展示下载中心');
+check(AuroraStar\FileManager\PublicSite\Site::template('theme.php') === ASFM_DIR . 'templates/archive-asfm_download.php', '开启后站点首页使用下载中心模板');
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '资源下载中心 - Aurora Star', '开启后首页浏览器标题为 下载中心名 - 站点名');
+$GLOBALS['asfm_is_front_page'] = false;
+update_option('asfm_settings', $asfm_home_settings);
 update_option('asfm_settings', $asfm_title_settings);
 $asfm_single_tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php');
 check(strpos($asfm_single_tpl, "['label' => Site::title(),") !== false, '详情页面包屑读取后台下载站名称');

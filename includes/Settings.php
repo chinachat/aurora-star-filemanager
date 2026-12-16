@@ -56,6 +56,7 @@ final class Settings
             'stable_link'          => true,
             // 前台
             'frontend_enabled'     => true,
+            'homepage_downloads'   => false,
             'per_page'             => 12,
             'card_bg_opacity'      => 40,
             'card_mask_opacity'    => 80,
@@ -141,7 +142,8 @@ ios=iOS",
                 'stable_link'     => ['启用稳定直链', 'checkbox', '关闭后只提供 2 小时有效的签名链接。'],
             ],
             'frontend' => [
-                'frontend_enabled' => ['启用前台下载站', 'checkbox', '关闭后仅保留后台下载接口。'],
+                'frontend_enabled'   => ['启用前台下载站', 'checkbox', '关闭后仅保留后台下载接口。'],
+                'homepage_downloads' => ['首页展示下载中心', 'checkbox', '启用后站点首页改为显示下载中心（分类卡片与筛选）；关闭则保持主题首页。'],
                 'per_page'         => ['列表每页条数', 'number', '下载站列表分页大小。'],
                 'card_bg_opacity'  => ['卡片背景透明度（%）', 'number', '0–100，默认 40；截图虚化背景的不透明度。'],
                 'card_mask_opacity' => ['卡片白色遮罩（%）', 'number', '0–100，默认 80；越大文字越清晰，0 为不遮。'],

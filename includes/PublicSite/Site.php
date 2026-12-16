@@ -41,6 +41,14 @@ final class Site
     }
 
     /**
+     * 是否将下载中心作为站点首页展示。
+     */
+    public static function homepage_enabled(): bool
+    {
+        return (bool) Settings::get('homepage_downloads', false);
+    }
+
+    /**
      * 下载站相关页面的浏览器标题：页面名称 - 站点名称。
      *
      * 聚合页使用后台设置的下载站标题（默认「下载中心」），
@@ -53,7 +61,7 @@ final class Site
         $site_name = trim((string) get_bloginfo('name'));
         $suffix    = $site_name !== '' ? ' - ' . $site_name : '';
 
-        if (is_post_type_archive(DownloadPostType::POST_TYPE)) {
+        if (is_post_type_archive(DownloadPostType::POST_TYPE) || (self::homepage_enabled() && is_front_page())) {
             return self::title() . $suffix;
         }
 
@@ -99,7 +107,9 @@ final class Site
     {
         $candidates = [];
 
-        if (is_singular(DownloadPostType::POST_TYPE)) {
+        if (self::homepage_enabled() && is_front_page()) {
+            $candidates = ['archive-asfm_download.php'];
+        } elseif (is_singular(DownloadPostType::POST_TYPE)) {
             $candidates = ['single-asfm_download.php'];
         } elseif (is_post_type_archive(DownloadPostType::POST_TYPE)) {
             $candidates = ['archive-asfm_download.php'];
@@ -126,7 +136,8 @@ final class Site
 
     public static function assets(): void
     {
-        if (!is_singular(DownloadPostType::POST_TYPE)
+        if (!(self::homepage_enabled() && is_front_page())
+            && !is_singular(DownloadPostType::POST_TYPE)
             && !is_post_type_archive(DownloadPostType::POST_TYPE)
             && !is_tax(DownloadPostType::TAX_TAG)
             && !is_tax(DownloadPostType::TAX_CAT)
