@@ -55,7 +55,7 @@ while (have_posts()) :
         }
 
         $crumbs = [
-            ['label' => '下载中心', 'url' => (string) get_post_type_archive_link(DownloadPostType::POST_TYPE)],
+            ['label' => Site::title(), 'url' => (string) get_post_type_archive_link(DownloadPostType::POST_TYPE)],
         ];
 
         if ($crumb_term !== null) {

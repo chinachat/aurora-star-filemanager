@@ -28,7 +28,49 @@ final class Site
         add_shortcode('asfm_downloads', [self::class, 'shortcode']);
         add_action('wp_head', [self::class, 'jsonld']);
         add_filter('comments_template', [self::class, 'comments_template']);
+        add_filter('pre_get_document_title', [self::class, 'document_title']);
     }
+    /**
+     * 下载站名称（来自后台「下载站标题」设置）。
+     */
+    public static function title(): string
+    {
+        $title = trim((string) Settings::get('front_title', ''));
+
+        return $title !== '' ? $title : '下载中心';
+    }
+
+    /**
+     * 下载站相关页面的浏览器标题使用后台设置的下载站名称。
+     *
+     * @param string $title 默认标题。
+     */
+    public static function document_title(string $title): string
+    {
+        if (is_post_type_archive(DownloadPostType::POST_TYPE)) {
+            return self::title();
+        }
+
+        if (is_tax(DownloadPostType::TAX_CAT) || is_tax(DownloadPostType::TAX_TAG)) {
+            $term = get_queried_object();
+
+            if (is_object($term) && isset($term->name)) {
+                return (string) $term->name . ' - ' . self::title();
+            }
+
+            return self::title();
+        }
+
+        if (is_singular(DownloadPostType::POST_TYPE)) {
+            $name = get_the_title();
+
+            return $name !== '' ? $name . ' - ' . self::title() : self::title();
+        }
+
+        return $title;
+    }
+
+
     /**
      * 下载条目使用插件内的评论区模板。
      */

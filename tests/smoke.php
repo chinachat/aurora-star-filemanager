@@ -823,7 +823,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.21', '版本号为 1.0.21');
+check(ASFM_VERSION === '1.0.22', '版本号为 1.0.22');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 check(class_exists(AuroraStar\FileManager\DB\Schema::class), 'Schema 可自动加载');
 
@@ -1334,6 +1334,44 @@ check(method_exists(AuroraStar\FileManager\PublicSite\Site::class, 'screenshots'
 check(method_exists(AuroraStar\FileManager\PublicSite\Site::class, 'card'), '前台卡片方法存在');
 check(strpos((string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php'), 'asfm-hero') !== false, '详情页使用新版主卡片结构');
 check(strpos((string) file_get_contents(dirname(__DIR__) . '/assets/css/frontend.css'), 'aspect-ratio: 460 / 294') !== false, '软件截图使用统一画幅');
+// 下载站名称自动跟随「下载站标题」设置。
+$asfm_title_settings = get_option('asfm_settings');
+check(AuroraStar\FileManager\PublicSite\Site::title() === '下载中心', '下载站默认名称读取设置');
+update_option('asfm_settings', array_merge((array) $asfm_title_settings, ['front_title' => '资源下载中心']));
+check(AuroraStar\FileManager\PublicSite\Site::title() === '资源下载中心', '修改下载站标题后立即生效');
+if (!function_exists('is_post_type_archive')) {
+    function is_post_type_archive($post_type = ''): bool
+    {
+        return ($GLOBALS['asfm_doc_query'] ?? '') === 'archive';
+    }
+}
+if (!function_exists('is_tax')) {
+    function is_tax($taxonomy = '', $term = ''): bool
+    {
+        return ($GLOBALS['asfm_doc_query'] ?? '') === 'tax';
+    }
+}
+if (!function_exists('is_singular')) {
+    function is_singular($post_types = ''): bool
+    {
+        return ($GLOBALS['asfm_doc_query'] ?? '') === 'single';
+    }
+}
+if (!function_exists('get_the_title')) {
+    function get_the_title($post_id = null): string
+    {
+        return '图片压缩工具';
+    }
+}
+$GLOBALS['asfm_doc_query'] = 'archive';
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '资源下载中心', '下载中心浏览器标题跟随设置');
+$GLOBALS['asfm_doc_query'] = 'single';
+check(AuroraStar\FileManager\PublicSite\Site::document_title('') === '图片压缩工具 - 资源下载中心', '单条页浏览器标题带下载站名称');
+unset($GLOBALS['asfm_doc_query']);
+update_option('asfm_settings', $asfm_title_settings);
+$asfm_single_tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php');
+check(strpos($asfm_single_tpl, "['label' => Site::title(),") !== false, '详情页面包屑读取后台下载站名称');
+
 
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('tool-v2.3.1.exe') === '2.3.1', '从文件名提取版本号');
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('setup.exe') === '1.0.0', '无版本号时使用 1.0.0');

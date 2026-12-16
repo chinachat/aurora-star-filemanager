@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use AuroraStar\FileManager\Cpt\DownloadPostType;
+use AuroraStar\FileManager\PublicSite\Site;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -20,7 +21,7 @@ $attr = $tax === DownloadPostType::TAX_CAT ? 'cat' : 'tag';
 
 $crumbs = [
     [
-        'label' => '下载中心',
+        'label' => Site::title(),
         'url'   => (string) get_post_type_archive_link(DownloadPostType::POST_TYPE),
     ],
 ];

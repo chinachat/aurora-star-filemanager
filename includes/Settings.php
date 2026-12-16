@@ -146,7 +146,7 @@ ios=iOS",
                 'card_bg_opacity'  => ['卡片背景透明度（%）', 'number', '0–100，默认 40；截图虚化背景的不透明度。'],
                 'card_mask_opacity' => ['卡片白色遮罩（%）', 'number', '0–100，默认 80；越大文字越清晰，0 为不遮。'],
                 'platforms'        => ['软件平台', 'textarea', '每行一个：key=名称，例如 windows=Windows。前台筛选、元框与自动分类都按这里生成。'],
-                'front_title'      => ['下载站标题', 'text', '下载主页顶部标题。'],
+                'front_title'      => ['下载站标题', 'text', '下载站名称：用于下载中心标题、面包屑与浏览器标签标题。'],
                 'front_subtitle'   => ['下载站副标题', 'text', '主页标题下的一句说明。'],
             ],
             'audit'    => [

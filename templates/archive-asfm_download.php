@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use AuroraStar\FileManager\PublicSite\Site;
 use AuroraStar\FileManager\Settings;
 
 if (!defined('ABSPATH')) {
@@ -24,7 +25,7 @@ get_header();
 ?>
 <main class="asfm-front asfm-front--archive">
     <header class="asfm-front__head">
-        <h1><?php echo esc_html((string) ($front['front_title'] ?? '下载中心')); ?></h1>
+        <h1><?php echo esc_html(Site::title()); ?></h1>
         <p><?php echo esc_html((string) ($front['front_subtitle'] ?? '')); ?></p>
     </header>
 
