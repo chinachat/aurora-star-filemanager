@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace AuroraStar\FileManager\Admin;
 
 use AuroraStar\FileManager\Admin\Menu;
+use AuroraStar\FileManager\Settings;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -102,6 +103,10 @@ final class Assets
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅用于判断是否加载资源。
-        return isset($_GET['page']) && strpos((string) $_GET['page'], Menu::SLUG) === 0;
+        $page = isset($_GET['page']) ? (string) $_GET['page'] : '';
+
+        // 设置页的页面 slug 是 asfm-settings，不含顶级菜单 slug；
+        // 而中文顶级菜单标题生成的自定义菜单 hook 前缀也不含插件 slug，需要单独识别。
+        return $page === Settings::PAGE || strpos($page, Menu::SLUG) === 0;
     }
 }

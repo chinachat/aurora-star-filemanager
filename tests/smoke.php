@@ -831,7 +831,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.26', '版本号为 1.0.26');
+check(ASFM_VERSION === '1.0.27', '版本号为 1.0.27');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 $asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
 check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
@@ -1454,6 +1454,11 @@ check(strpos($home_php, 'asfm-home-cats') !== false && strpos($home_php, 'asfm-c
 check(strpos($home_php, "'[' . esc_html") === false && strpos($home_php, "'[全部 ' . esc_html") === false, '子分类不再输出方括号');
 $home_css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/frontend.css');
 check(strpos($home_css, 'prefers-reduced-motion') !== false && strpos($home_css, 'translateY(-2px)') !== false, '胶囊动效支持减少动态效果');
+$screen_check = new ReflectionMethod(AuroraStar\FileManager\Admin\Assets::class, 'is_plugin_screen');
+$screen_check->setAccessible(true);
+$_GET['page'] = 'asfm-settings';
+check($screen_check->invoke(null, 'something_page_asfm-settings') === true, '设置页正确加载后台 JS/CSS（插件资源识别）');
+unset($_GET['page']);
 
 
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('tool-v2.3.1.exe') === '2.3.1', '从文件名提取版本号');
