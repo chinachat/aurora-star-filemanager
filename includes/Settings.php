@@ -57,6 +57,7 @@ final class Settings
             // 前台
             'frontend_enabled'     => true,
             'homepage_downloads'   => false,
+            'front_max_width'      => 1200,
             'homepage_cat_order'   => [],
             'per_page'             => 12,
             'card_bg_opacity'      => 40,
@@ -151,6 +152,7 @@ ios=iOS",
                 'platforms'        => ['软件平台', 'textarea', '每行一个：key=名称，例如 windows=Windows。前台筛选、元框与自动分类都按这里生成。'],
                 'front_title'      => ['下载站标题', 'text', '下载站名称：用于下载中心标题、面包屑与聚合页浏览器标题前缀。'],
                 'front_subtitle'   => ['下载站副标题', 'text', '主页标题下的一句说明。'],
+                'front_max_width'  => ['首页内容最大宽度（px）', 'number', '下载中心首页内容区最大宽度，默认 1200；按主题导航/容器宽度调整。单条详情页不受影响。'],
                 'homepage_cat_order' => ['首页大分类排序', 'category_order', '拖动或用上下按钮调整下载中心首页大分类顺序；首页分类导航与分区会同步。未排入的新分类默认排在最后。'],
             ],
             'audit'    => [
@@ -391,6 +393,7 @@ ios=iOS",
         $clean['max_file_size_mb']     = max(1, (int) $clean['max_file_size_mb']);
         $clean['installer_max_mb']     = max(1, (int) $clean['installer_max_mb']);
         $clean['per_page']             = min(100, max(1, (int) $clean['per_page']));
+        $clean['front_max_width']      = min(1920, max(640, (int) $clean['front_max_width']));
         $clean['audit_retention_days'] = max(1, (int) $clean['audit_retention_days']);
         $clean['card_bg_opacity']      = max(0, min(100, (int) $clean['card_bg_opacity']));
         $clean['card_mask_opacity']    = max(0, min(100, (int) $clean['card_mask_opacity']));

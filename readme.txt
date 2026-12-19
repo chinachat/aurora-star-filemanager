@@ -4,7 +4,7 @@ Tags: file manager, download, file upload, download manager
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.0.27
+Stable tag: 1.0.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,10 @@ Aurora Star 文件管理器把文件访问限制在 `wp-content/uploads/aurora-s
 若开启了 X-Sendfile / X-Accel-Redirect，PHP 不参与传输，限速会失效。两者只能二选一。
 
 == Changelog ==
+
+= 1.0.28 =
+* 首页内容区最大宽度从 1464px（内容 1400px）收窄到默认 1200px，与站点导航/主题容器更协调。
+* 新增「首页内容最大宽度（px）」设置（范围 640–1920），可按主题导航宽度调整；单条详情页不受影响。
 
 = 1.0.27 =
 * 修复设置页 slug 为 asfm-settings 时未加载后台 app.js / admin.css 的问题，首页大分类排序的拖拽与上下移动按钮现已可用。

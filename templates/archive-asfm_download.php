@@ -26,10 +26,11 @@ $archive_url = (string) get_post_type_archive_link('asfm_download');
 $search_args = $search !== '' ? ['s' => $search] : [];
 $all_url     = add_query_arg($search_args, $archive_url);
 $platforms   = Platforms::map();
+$home_width  = min(1920, max(640, (int) ($front['front_max_width'] ?? 1200)));
 
 get_header();
 ?>
-<main class="asfm-front asfm-front--archive asfm-home">
+<main class="asfm-front asfm-front--archive asfm-home" style="<?php echo esc_attr('--asfm-home-content-width:' . $home_width . 'px;'); ?>">
     <section class="asfm-home-hero">
         <div class="asfm-home-hero__inner">
             <p class="asfm-home-hero__eyebrow">AURORA STAR · DOWNLOADS</p>

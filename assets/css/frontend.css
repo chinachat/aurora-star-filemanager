@@ -2052,7 +2052,7 @@ html.asfm-lightbox-open {
     position: relative;
     z-index: 1;
     box-sizing: border-box;
-    max-width: 1464px;
+    max-width: calc(var(--asfm-home-content-width, 1200px) + 64px);
     margin: 0 auto;
     padding: 56px 32px 92px;
 }
@@ -2208,7 +2208,7 @@ html.asfm-lightbox-open {
     position: relative;
     z-index: 2;
     box-sizing: border-box;
-    max-width: 1464px;
+    max-width: calc(var(--asfm-home-content-width, 1200px) + 64px);
     margin: -44px auto 0;
     padding: 0 32px 72px;
 }

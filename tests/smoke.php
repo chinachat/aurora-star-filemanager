@@ -831,7 +831,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.27', '版本号为 1.0.27');
+check(ASFM_VERSION === '1.0.28', '版本号为 1.0.28');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 $asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
 check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
@@ -1454,6 +1454,12 @@ check(strpos($home_php, 'asfm-home-cats') !== false && strpos($home_php, 'asfm-c
 check(strpos($home_php, "'[' . esc_html") === false && strpos($home_php, "'[全部 ' . esc_html") === false, '子分类不再输出方括号');
 $home_css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/frontend.css');
 check(strpos($home_css, 'prefers-reduced-motion') !== false && strpos($home_css, 'translateY(-2px)') !== false, '胶囊动效支持减少动态效果');
+check((int) AuroraStar\FileManager\Settings::get('front_max_width') === 1200, '首页内容最大宽度默认 1200px');
+$width_clean = AuroraStar\FileManager\Settings::sanitize(['front_max_width' => 300]);
+check($width_clean['front_max_width'] === 640, '首页宽度下限 640px');
+$width_clean = AuroraStar\FileManager\Settings::sanitize(['front_max_width' => 9999]);
+check($width_clean['front_max_width'] === 1920, '首页宽度上限 1920px');
+check(strpos($home_tpl, 'asfm-home-content-width') !== false && strpos($home_css, 'calc(var(--asfm-home-content-width, 1200px) + 64px)') !== false, 'Hero 与内容区宽度跟随首页宽度设置');
 $screen_check = new ReflectionMethod(AuroraStar\FileManager\Admin\Assets::class, 'is_plugin_screen');
 $screen_check->setAccessible(true);
 $_GET['page'] = 'asfm-settings';
