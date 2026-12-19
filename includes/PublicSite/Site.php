@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace AuroraStar\FileManager\PublicSite;
 
 use AuroraStar\FileManager\Cpt\DownloadPostType;
+use AuroraStar\FileManager\CategoryOrder;
 use AuroraStar\FileManager\Platforms;
 use AuroraStar\FileManager\Settings;
 use AuroraStar\FileManager\Services\Downloader;
@@ -146,7 +147,12 @@ final class Site
         }
 
         wp_enqueue_style('asfm-frontend', ASFM_URL . 'assets/css/frontend.css', [], ASFM_VERSION);
-        if (is_singular(DownloadPostType::POST_TYPE) && apply_filters('asfm_lightbox_enabled', true)) {
+
+        $is_download_single = is_singular(DownloadPostType::POST_TYPE);
+        $is_download_home   = is_post_type_archive(DownloadPostType::POST_TYPE) || (self::homepage_enabled() && is_front_page());
+        $load_single_script = $is_download_single && apply_filters('asfm_lightbox_enabled', true);
+
+        if ($load_single_script || $is_download_home) {
             wp_enqueue_script(
                 'asfm-frontend',
                 ASFM_URL . 'assets/js/frontend.js',
@@ -155,11 +161,13 @@ final class Site
                 true
             );
 
-            wp_localize_script(
-                'asfm-frontend',
-                'asfmFront',
-                ['restUrl' => esc_url_raw(rest_url('aurora-star-filemanager/v1'))]
-            );
+            if ($is_download_single) {
+                wp_localize_script(
+                    'asfm-frontend',
+                    'asfmFront',
+                    ['restUrl' => esc_url_raw(rest_url('aurora-star-filemanager/v1'))]
+                );
+            }
         }
     }
 
@@ -261,23 +269,20 @@ final class Site
 
     private static function categories_output(array $atts): string
     {
-        $terms = get_terms(
-            [
-                'taxonomy'   => DownloadPostType::TAX_CAT,
-                'hide_empty' => true,
-                'parent'     => 0,
-            ]
-        );
+        $terms = CategoryOrder::top_terms(true);
 
         ob_start();
         echo '<div class="asfm-front asfm-front--home">';
 
-        if (is_wp_error($terms) || !is_array($terms) || $terms === []) {
+        if ($terms === []) {
             echo '<p class="asfm-front__empty">还没有分类，先在「下载条目 → 下载分类」里建一个。</p>';
             echo '</div>';
 
             return (string) ob_get_clean();
         }
+
+        $sections = [];
+        $total_downloads = 0;
 
         foreach ($terms as $term) {
             $args = [
@@ -306,17 +311,6 @@ final class Site
                 continue;
             }
 
-            echo '<section class="asfm-cat">';
-            echo '<header class="asfm-cat__head">';
-            echo '<div class="asfm-cat__intro">';
-            echo '<h2 class="asfm-cat__title">' . esc_html((string) $term->name) . '</h2>';
-
-            if (!empty($term->description)) {
-                echo '<p class="asfm-cat__desc">' . esc_html((string) $term->description) . '</p>';
-            }
-
-            echo '</div>';
-
             $children = get_terms(
                 [
                     'taxonomy'   => DownloadPostType::TAX_CAT,
@@ -324,6 +318,61 @@ final class Site
                     'hide_empty' => false,
                 ]
             );
+
+            $sections[] = [
+                'term'     => $term,
+                'query'    => $query,
+                'total'    => (int) $query->found_posts,
+                'children' => $children,
+            ];
+
+            $total_downloads += (int) $query->found_posts;
+        }
+
+        if ($sections === []) {
+            echo '<p class="asfm-front__empty">没有找到符合条件的下载，换个关键词或平台试试。</p>';
+            echo '</div>';
+
+            return (string) ob_get_clean();
+        }
+
+        echo '<nav class="asfm-home-cats" aria-label="大分类导航">';
+        echo '<span class="asfm-home-cats__label">全部分类</span>';
+        echo '<div class="asfm-home-cats__list">';
+
+        foreach ($sections as $index => $section) {
+            $term = $section['term'];
+            $tone = ($index % 4) + 1;
+
+            echo '<a class="asfm-home-cats__item' . ($index === 0 ? ' is-active' : '') . '" href="#' . esc_attr('asfm-cat-' . (int) $term->term_id) . '">';
+            echo '<span class="asfm-cat-num asfm-cat-num--' . (int) $tone . '" aria-hidden="true">' . esc_html(sprintf('%02d', $index + 1)) . '</span>';
+            echo '<span class="asfm-home-cats__name">' . esc_html((string) $term->name) . '</span>';
+            echo '</a>';
+        }
+
+        echo '</div>';
+        echo '<span class="asfm-home-cats__meta">' . esc_html(sprintf('共 %d 个大分类 · %s 个下载', count($sections), number_format_i18n($total_downloads))) . '</span>';
+        echo '</nav>';
+
+        foreach ($sections as $index => $section) {
+            $term = $section['term'];
+            $query = $section['query'];
+            $children = $section['children'];
+            $tone = ($index % 4) + 1;
+
+            echo '<section class="asfm-cat asfm-cat--tone-' . (int) $tone . '" id="' . esc_attr('asfm-cat-' . (int) $term->term_id) . '">';
+            echo '<header class="asfm-cat__head">';
+            echo '<span class="asfm-cat__badge" aria-hidden="true">' . esc_html(sprintf('%02d', $index + 1)) . '</span>';
+            echo '<div class="asfm-cat__intro">';
+            echo '<h2 class="asfm-cat__title">' . esc_html((string) $term->name) . '</h2>';
+            echo '<p class="asfm-cat__count">' . esc_html(sprintf('共 %s 个下载', number_format_i18n((int) $section['total']))) . '</p>';
+
+            if (!empty($term->description)) {
+                echo '<p class="asfm-cat__desc">' . esc_html((string) $term->description) . '</p>';
+            }
+
+            echo '</div>';
+            echo '<div class="asfm-cat__tools">';
 
             if (!is_wp_error($children) && is_array($children) && $children !== []) {
                 echo '<div class="asfm-subcats">';
@@ -335,18 +384,19 @@ final class Site
                         continue;
                     }
 
-                    echo '<a class="asfm-subcat" href="' . esc_url($link) . '">[' . esc_html((string) $child->name) . ']</a>';
-                }
-
-                $all_link = get_term_link($term);
-
-                if (!is_wp_error($all_link)) {
-                    echo '<a class="asfm-subcat asfm-subcat--all" href="' . esc_url($all_link) . '">[全部 ' . esc_html((string) $term->name) . ']</a>';
+                    echo '<a class="asfm-subcat" href="' . esc_url($link) . '">' . esc_html((string) $child->name) . '</a>';
                 }
 
                 echo '</div>';
             }
 
+            $all_link = get_term_link($term);
+
+            if (!is_wp_error($all_link)) {
+                echo '<a class="asfm-cat__more" href="' . esc_url($all_link) . '">查看全部 →</a>';
+            }
+
+            echo '</div>';
             echo '</header>';
             echo '<div class="asfm-grid">';
 
@@ -430,7 +480,7 @@ final class Site
                 <?php if (!is_wp_error($cat_link)) : ?>
                     <p class="asfm-card-front__subcat">
                         <span>子分类</span>
-                        <a href="<?php echo esc_url((string) $cat_link); ?>">[<?php echo esc_html((string) $child_cat->name); ?>]</a>
+                        <a href="<?php echo esc_url((string) $cat_link); ?>"><?php echo esc_html((string) $child_cat->name); ?></a>
                     </p>
                 <?php endif; ?>
             <?php endif; ?>
@@ -441,7 +491,7 @@ final class Site
                     <?php foreach ($tags as $tag) : ?>
                         <?php $tag_link = get_term_link($tag); ?>
                         <?php if (!is_wp_error($tag_link)) : ?>
-                            <a href="<?php echo esc_url((string) $tag_link); ?>">#<?php echo esc_html((string) $tag->name); ?></a>
+                            <a class="asfm-tag-pill" href="<?php echo esc_url((string) $tag_link); ?>">#<?php echo esc_html((string) $tag->name); ?></a>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </div>

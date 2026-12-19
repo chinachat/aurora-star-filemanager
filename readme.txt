@@ -4,7 +4,7 @@ Tags: file manager, download, file upload, download manager
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.0.25
+Stable tag: 1.0.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,11 @@ Aurora Star 文件管理器把文件访问限制在 `wp-content/uploads/aurora-s
 若开启了 X-Sendfile / X-Accel-Redirect，PHP 不参与传输，限速会失效。两者只能二选一。
 
 == Changelog ==
+
+= 1.0.26 =
+* 下载中心首页新版式：渐变 Hero、搜索框与平台胶囊、分类快捷导航、编号彩色分区卡片。
+* 子分类改为无方括号胶囊标签，标签胶囊统一为圆角；悬停仅保留渐变填充与轻浮起，支持减少动态效果。
+* 新增后台「首页大分类排序」：拖动/上下按钮调整顶级分类顺序，保存后首页导航与分区同步。
 
 = 1.0.25 =
 * 新增「首页展示下载中心」设置：启用后站点首页使用下载中心归档模板，保留主题页眉页脚与站点筛选。

@@ -3,7 +3,7 @@
  * Plugin Name:       Aurora Star 文件管理器
  * Plugin URI:        https://github.com/chinachat/aurora-star-filemanager
  * Description:       沙箱化文件管理器 + 前台下载站：权限、类型管控、限速、分流线路与下载统计。源码与说明：https://github.com/chinachat/aurora-star-filemanager
- * Version:           1.0.25
+ * Version:           1.0.26
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            chinachat
@@ -32,7 +32,7 @@ if (version_compare(PHP_VERSION, '8.1', '<')) {
     return;
 }
 
-define('ASFM_VERSION', '1.0.25');
+define('ASFM_VERSION', '1.0.26');
 define('ASFM_DB_VERSION', '1');
 define('ASFM_FILE', __FILE__);
 define('ASFM_DIR', plugin_dir_path(__FILE__));

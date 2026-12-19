@@ -57,6 +57,7 @@ final class Settings
             // 前台
             'frontend_enabled'     => true,
             'homepage_downloads'   => false,
+            'homepage_cat_order'   => [],
             'per_page'             => 12,
             'card_bg_opacity'      => 40,
             'card_mask_opacity'    => 80,
@@ -150,6 +151,7 @@ ios=iOS",
                 'platforms'        => ['软件平台', 'textarea', '每行一个：key=名称，例如 windows=Windows。前台筛选、元框与自动分类都按这里生成。'],
                 'front_title'      => ['下载站标题', 'text', '下载站名称：用于下载中心标题、面包屑与聚合页浏览器标题前缀。'],
                 'front_subtitle'   => ['下载站副标题', 'text', '主页标题下的一句说明。'],
+                'homepage_cat_order' => ['首页大分类排序', 'category_order', '拖动或用上下按钮调整下载中心首页大分类顺序；首页分类导航与分区会同步。未排入的新分类默认排在最后。'],
             ],
             'audit'    => [
                 'audit_retention_days' => ['审计保留天数', 'number', '超期分批删除。'],
@@ -267,6 +269,38 @@ ios=iOS",
                 );
                 return;
 
+            case 'category_order':
+                $terms = CategoryOrder::top_terms(false);
+
+                echo '<div class="asfm-cat-order" data-asfm-cat-order>';
+                echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr(implode(',', array_map(static fn($term): int => (int) $term->term_id, $terms))) . '" data-asfm-cat-order-input>';
+
+                if ($terms === []) {
+                    echo '<p>' . esc_html('还没有大分类。先到「下载条目 → 下载分类」创建顶级分类，再回来排序。') . '</p>';
+                } else {
+                    echo '<ol class="asfm-cat-order__list">';
+
+                    foreach ($terms as $index => $term) {
+                        $term_id = (int) $term->term_id;
+                        $name_attr = sprintf('上移 %s', (string) $term->name);
+                        $down_attr = sprintf('下移 %s', (string) $term->name);
+
+                        echo '<li class="asfm-cat-order__item" draggable="true" data-term-id="' . esc_attr((string) $term_id) . '">';
+                        echo '<span class="asfm-cat-order__handle" aria-hidden="true">⋮⋮</span>';
+                        echo '<span class="asfm-cat-order__num">' . esc_html(sprintf('%02d', $index + 1)) . '</span>';
+                        echo '<span class="asfm-cat-order__name">' . esc_html((string) $term->name) . '</span>';
+                        echo '<span class="asfm-cat-order__count">' . esc_html(sprintf('%s 个下载', number_format_i18n((int) $term->count))) . '</span>';
+                        echo '<button type="button" class="asfm-cat-order__move" data-dir="up" aria-label="' . esc_attr($name_attr) . '"' . ($index === 0 ? ' disabled' : '') . '>↑</button>';
+                        echo '<button type="button" class="asfm-cat-order__move" data-dir="down" aria-label="' . esc_attr($down_attr) . '"' . ($index === count($terms) - 1 ? ' disabled' : '') . '>↓</button>';
+                        echo '</li>';
+                    }
+
+                    echo '</ol>';
+                }
+
+                echo '<p class="description">' . esc_html($desc) . '</p>';
+                echo '</div>';
+                return;
             case 'select':
                 $options = [
                     'whitelist' => '白名单（推荐）',
@@ -334,6 +368,10 @@ ios=iOS",
                         $clean[$key] = $key === 'platforms'
                             ? Platforms::sanitize((string) $raw)
                             : self::sanitize_ext_list((string) $raw);
+                        break;
+
+                    case 'category_order':
+                        $clean[$key] = CategoryOrder::normalize($raw);
                         break;
 
                     default:

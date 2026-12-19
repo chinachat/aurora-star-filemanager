@@ -662,3 +662,136 @@
 
 .asfm-mirror-table td { vertical-align: middle; padding: 6px 8px; }
 .asfm-mirror-table select { min-width: 130px; }
+
+/* 首页大分类排序（设置 → 前台下载站） */
+.asfm-cat-order {
+    max-width: 760px;
+}
+
+.asfm-cat-order__list {
+    list-style: none;
+    margin: 12px 0 8px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.asfm-cat-order__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid #dcdcde;
+    background: #ffffff;
+    cursor: grab;
+    user-select: none;
+}
+
+.asfm-cat-order__item:first-child {
+    border-top: 0;
+}
+
+.asfm-cat-order__item.is-dragging {
+    opacity: 0.55;
+    background: #f0f6fc;
+}
+
+.asfm-cat-order__handle {
+    flex: 0 0 auto;
+    width: 18px;
+    color: #a7aaad;
+    font-size: 19px;
+    line-height: 1;
+    letter-spacing: -3px;
+    cursor: grab;
+}
+
+.asfm-cat-order__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #2f7ceb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.asfm-cat-order__item:nth-child(4n+1) .asfm-cat-order__num { background: #2f7ceb; }
+.asfm-cat-order__item:nth-child(4n+2) .asfm-cat-order__num { background: #7c5ce6; }
+.asfm-cat-order__item:nth-child(4n+3) .asfm-cat-order__num { background: #10b981; }
+.asfm-cat-order__item:nth-child(4n+4) .asfm-cat-order__num { background: #f59e0b; }
+
+.asfm-cat-order__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+    overflow-wrap: anywhere;
+}
+
+.asfm-cat-order__count {
+    flex: 0 0 auto;
+    color: #646970;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.asfm-cat-order__move {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #50575e;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.asfm-cat-order__move:hover:not(:disabled) {
+    border-color: #2271b1;
+    color: #2271b1;
+}
+
+.asfm-cat-order__move:focus-visible {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: 2px solid transparent;
+}
+
+.asfm-cat-order__move:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.asfm-cat-order .description {
+    margin-top: 6px;
+}
+
+@media (max-width: 782px) {
+    .asfm-cat-order__item {
+        gap: 6px;
+        padding: 9px 10px;
+    }
+
+    .asfm-cat-order__count {
+        display: none;
+    }
+}

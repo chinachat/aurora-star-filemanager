@@ -786,6 +786,14 @@ function get_post($post_id = 0)
     return (object) ['ID' => (int) $post_id, 'post_type' => 'asfm_download', 'post_status' => 'publish'];
 }
 
+function get_terms($args = [])
+{
+    if (!empty($args['parent'])) {
+        return $GLOBALS['asfm_terms_children'][(int) $args['parent']] ?? [];
+    }
+
+    return $GLOBALS['asfm_terms'] ?? [];
+}
 function get_the_ID(): int
 {
     return 1;
@@ -823,7 +831,7 @@ require dirname(__DIR__) . '/aurora-star-filemanager.php';
 
 section('引导');
 check(defined('ASFM_VERSION'), '版本常量已定义');
-check(ASFM_VERSION === '1.0.25', '版本号为 1.0.25');
+check(ASFM_VERSION === '1.0.26', '版本号为 1.0.26');
 check(class_exists(AuroraStar\FileManager\Plugin::class), '插件主类可自动加载');
 $asfm_plugin_source = (string) file_get_contents(dirname(__DIR__) . '/aurora-star-filemanager.php');
 check(strpos($asfm_plugin_source, 'Plugin URI:        https://github.com/chinachat/aurora-star-filemanager') !== false, '插件页面链接指向仓库');
@@ -1410,6 +1418,42 @@ update_option('asfm_settings', $asfm_home_settings);
 update_option('asfm_settings', $asfm_title_settings);
 $asfm_single_tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/single-asfm_download.php');
 check(strpos($asfm_single_tpl, "['label' => Site::title(),") !== false, '详情页面包屑读取后台下载站名称');
+
+// 首页大分类排序与胶囊动效。
+check(AuroraStar\FileManager\CategoryOrder::normalize('33,0,31,33,x') === [33, 31], '大分类排序 ID 清洗去重');
+check(AuroraStar\FileManager\CategoryOrder::normalize([31, '31', -2, 32]) === [31, 32], '数组排序值清洗');
+$order_terms = [
+    (object) ['term_id' => 31],
+    (object) ['term_id' => 32],
+    (object) ['term_id' => 33],
+];
+$sorted_terms = AuroraStar\FileManager\CategoryOrder::sort_terms($order_terms, [33, 31]);
+check(array_map(static fn($term): int => $term->term_id, $sorted_terms) === [33, 31, 32], '分类按设置排序且新分类追加末尾');
+$order_test_settings = get_option('asfm_settings');
+update_option('asfm_settings', array_merge((array) $order_test_settings, ['homepage_cat_order' => [33, 31]]));
+$GLOBALS['asfm_terms'] = $order_terms;
+check(array_map(static fn($term): int => $term->term_id, AuroraStar\FileManager\CategoryOrder::top_terms(false)) === [33, 31, 32], 'top_terms 使用已保存的分类顺序');
+$GLOBALS['asfm_terms'] = [
+    (object) ['term_id' => 31, 'name' => 'Windows 软件', 'count' => 12],
+    (object) ['term_id' => 32, 'name' => 'macOS 软件', 'count' => 8],
+    (object) ['term_id' => 33, 'name' => '设计素材', 'count' => 6],
+];
+update_option('asfm_settings', array_merge((array) get_option('asfm_settings'), ['homepage_cat_order' => [33, 31]]));
+ob_start();
+AuroraStar\FileManager\Settings::render_field(['key' => 'homepage_cat_order', 'type' => 'category_order', 'desc' => '排序说明']);
+$order_html = (string) ob_get_clean();
+check(substr_count($order_html, 'asfm-cat-order__item') === 3 && strpos($order_html, 'value="33,31,32"') !== false, '后台分类排序控件渲染并按保存顺序输出');
+unset($GLOBALS['asfm_terms']);
+update_option('asfm_settings', $order_test_settings);
+$order_clean = AuroraStar\FileManager\Settings::sanitize(['homepage_cat_order' => '32, 31, 32, 0']);
+check($order_clean['homepage_cat_order'] === [32, 31], '设置清洗保留分类排序');
+$home_tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/archive-asfm_download.php');
+$home_php = (string) file_get_contents(dirname(__DIR__) . '/includes/PublicSite/Site.php');
+check(strpos($home_tpl, 'asfm-home-hero') !== false && strpos($home_tpl, 'asfm-platform-tabs') !== false, '首页使用新版 Hero 与平台胶囊');
+check(strpos($home_php, 'asfm-home-cats') !== false && strpos($home_php, 'asfm-cat__badge') !== false, '首页渲染分类导航与编号分区');
+check(strpos($home_php, "'[' . esc_html") === false && strpos($home_php, "'[全部 ' . esc_html") === false, '子分类不再输出方括号');
+$home_css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/frontend.css');
+check(strpos($home_css, 'prefers-reduced-motion') !== false && strpos($home_css, 'translateY(-2px)') !== false, '胶囊动效支持减少动态效果');
 
 
 check(AuroraStar\FileManager\Services\Publisher::version_from_name('tool-v2.3.1.exe') === '2.3.1', '从文件名提取版本号');

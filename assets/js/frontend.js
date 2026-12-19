@@ -175,6 +175,59 @@
         window.addEventListener('resize', update);
         update();
     });
+    // 下载中心首页：分类快捷导航高亮
+    (function () {
+        var links = Array.prototype.slice.call(document.querySelectorAll('.asfm-home-cats__item'));
+
+        if (!links.length) {
+            return;
+        }
+
+        var sections = links.map(function (link) {
+            var id = (link.getAttribute('href') || '').replace(/^#/, '');
+
+            return id ? document.getElementById(id) : null;
+        });
+
+        function setActive(index) {
+            links.forEach(function (link, i) {
+                link.classList.toggle('is-active', i === index);
+            });
+        }
+
+        links.forEach(function (link, index) {
+            link.addEventListener('click', function () {
+                setActive(index);
+            });
+        });
+
+        if ('IntersectionObserver' in window) {
+            var visible = {};
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    visible[entry.target.id] = entry.isIntersecting ? 1 : 0;
+                });
+
+                var firstVisible = -1;
+
+                sections.forEach(function (section, index) {
+                    if (firstVisible < 0 && section && visible[section.id]) {
+                        firstVisible = index;
+                    }
+                });
+
+                if (firstVisible >= 0) {
+                    setActive(firstVisible);
+                }
+            }, {rootMargin: '-20% 0px -70% 0px', threshold: 0});
+
+            sections.forEach(function (section) {
+                if (section) {
+                    observer.observe(section);
+                }
+            });
+        }
+    })();
     var links = Array.prototype.slice.call(document.querySelectorAll('[data-asfm-lightbox]'));
 
     if (!links.length) {
